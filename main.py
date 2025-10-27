@@ -3,7 +3,7 @@ from boy import Boy
 from floor import Floor
 from background import Background
 
-WIDTH, HEIGHT = 1280, 900
+WIDTH, HEIGHT = 1400, 900
 
 def handle_events():
     global running
@@ -23,14 +23,16 @@ def reset_world():
     global boy
     world = []
 
+    background = Background()
+    world.append(background)
+
     floor = Floor()
     world.append(floor)
 
     boy = Boy()
     world.append(boy)
 
-    background = Background()
-    world.append(background)
+
 
 
 def update_world():

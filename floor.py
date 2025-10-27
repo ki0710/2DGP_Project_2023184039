@@ -6,7 +6,7 @@ class Floor:
         self.image = load_image('floor_marinpord.png')
 
     def draw(self):
-        self.image.draw(800, 30)
+        self.image.draw(700, 30)
 
     def update(self):
         pass

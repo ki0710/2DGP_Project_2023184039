@@ -1,6 +1,6 @@
 from pico2d import load_image
 
-WIDTH, HEIGHT = 1280, 900
+WIDTH, HEIGHT = 1400, 900
 
 class Background:
     def __init__(self):
