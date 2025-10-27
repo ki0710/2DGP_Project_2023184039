@@ -1,6 +1,7 @@
 from pico2d import *
 from boy import Boy
 from floor import Floor
+from background import Background
 
 WIDTH, HEIGHT = 1280, 900
 
@@ -27,6 +28,9 @@ def reset_world():
 
     boy = Boy()
     world.append(boy)
+
+    background = Background()
+    world.append(background)
 
 
 def update_world():
