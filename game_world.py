@@ -21,3 +21,7 @@ def remove_object(o):
             return
 
     print("삭제하려는 오브젝트가 게임 월드에 없습니다.")
+
+def clear():
+    for layer in world:
+        layer.clear()

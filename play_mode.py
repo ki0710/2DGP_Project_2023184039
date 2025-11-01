@@ -32,8 +32,7 @@ def init():
     game_world.add_object(boy,1)
 
 def finish():
-    pass
-
+    game_world.clear()
 
 def update():
     game_world.update()
