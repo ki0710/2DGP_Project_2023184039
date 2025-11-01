@@ -6,7 +6,9 @@ background = None
 logo_o = None
 logo_n = None
 logo_vs = None
-title_font = None
+logo_start = None
+logo_controls = None
+logo_exit = None
 selected_menu = 0 # 0: 게임 시작, 1: 게임 종료
 W, H = 1400, 900
 
@@ -17,15 +19,19 @@ def init():
     logo_o = load_image('logo_onpiece.png')
     logo_n = load_image('logo_naruto.png')
     logo_vs = load_image('logo_vs.png')
-    title_font = load_font('gothic.ttf', 130)
+    logo_start = load_image('logo_start.png')
+    logo_controls = load_image('logo_controls.png')
+    logo_exit = load_image('logo_exit.png')
 
 def finish():
-    global background,logo_o, logo_n,logo_vs, title_font
+    global background,logo_o, logo_n,logo_vs
     del background
-    del title_font
     del logo_o
     del logo_n
     del logo_vs
+    del logo_start
+    del logo_controls
+    del logo_exit
 
 def update():
     pass
@@ -35,7 +41,7 @@ def draw():
 
     background.draw(W/2, H/2)
     logo_o.draw(W // 4, H - 200, 450, 450)
-    logo_n.draw(W * 3 // 4, H - 200, 400, 400)
+    logo_n.draw(W * 3 // 4, H - 200, 400, 300)
     logo_vs.draw(W // 2 + 20 , H - 200, 250, 250)
     # '게임 시작'
     color_play = (255, 255, 0) if selected_menu == 0 else (255, 255, 255)  # 선택 시 노란색
