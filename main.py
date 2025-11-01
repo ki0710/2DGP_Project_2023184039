@@ -1,4 +1,6 @@
 from pico2d import *
+
+import game_world
 from boy import Boy
 from floor import Floor
 from background import Background
@@ -19,32 +21,29 @@ def handle_events():
 
 
 def reset_world():
-    global world
     global boy
+
     world = []
 
     background = Background()
-    world.append(background)
+    game_world.add_object(background,0)
 
     floor = Floor()
-    world.append(floor)
+    game_world.add_object(floor,1)
 
     boy = Boy()
-    world.append(boy)
+    game_world.add_object(boy,1)
 
 
 
 
 def update_world():
-    for o in world:
-        o.update()
-    pass
+    game_world.update()
 
 
 def render_world():
     clear_canvas()
-    for o in world:
-        o.draw()
+    game_world.render()
     update_canvas()
 
 

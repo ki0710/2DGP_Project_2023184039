@@ -1,4 +1,4 @@
-from pico2d import load_image, get_time
+from pico2d import load_image
 from sdl2 import SDL_KEYDOWN, SDLK_SPACE, SDLK_RIGHT, SDL_KEYUP, SDLK_LEFT, SDLK_a
 
 from state_machine import StateMachine
@@ -63,7 +63,6 @@ class Idle:
 
     def enter(self, e):
         self.boy.dir = 0
-        self.boy.wait_start_time = get_time()
 
     def exit(self, e):
         pass
@@ -72,9 +71,9 @@ class Idle:
         self.boy.frame = (self.boy.frame + 1) % 8
 
     def draw(self):
-        if self.boy.face_dir == 1: # right
+        if self.boy.face_dir == 1:  # right
             self.boy.image.clip_draw(self.boy.frame * 100, 300, 100, 100, self.boy.x, self.boy.y)
-        else: # face_dir == -1: # left
+        else:  # face_dir == -1: # left
             self.boy.image.clip_draw(self.boy.frame * 100, 200, 100, 100, self.boy.x, self.boy.y)
 
 
@@ -96,7 +95,7 @@ class Run:
         self.boy.x += self.boy.dir * 5
 
     def draw(self):
-        if self.boy.face_dir == 1: # right
+        if self.boy.face_dir == 1:  # right
             self.boy.image.clip_draw(self.boy.frame * 100, 100, 100, 100, self.boy.x, self.boy.y)
-        else: # face_dir == -1: # left
+        else:  # face_dir == -1: # left
             self.boy.image.clip_draw(self.boy.frame * 100, 0, 100, 100, self.boy.x, self.boy.y)
