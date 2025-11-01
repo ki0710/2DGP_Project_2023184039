@@ -1,29 +1,25 @@
 from pico2d import *
 
+import game_framework
 import game_world
 from boy import Boy
 from floor import Floor
 from background import Background
 
-WIDTH, HEIGHT = 1400, 900
 
 def handle_events():
-    global running
-
     event_list = get_events()
     for event in event_list:
         if event.type == SDL_QUIT:
-            running = False
+            game_framework.quit()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
-            running = False
+            game_framework.quit()
         else:
             boy.handle_event(event)
 
 
-def reset_world():
+def init():
     global boy
-
-    world = []
 
     background = Background()
     game_world.add_object(background,0)
@@ -34,29 +30,21 @@ def reset_world():
     boy = Boy()
     game_world.add_object(boy,1)
 
+def finish():
+    pass
 
 
-
-def update_world():
+def update():
     game_world.update()
 
 
-def render_world():
+def draw():
     clear_canvas()
     game_world.render()
     update_canvas()
 
+def pause():
+    pass
 
-running = True
-
-open_canvas(WIDTH, HEIGHT)
-reset_world()
-# game loop
-while running:
-    handle_events()
-    update_world()
-    render_world()
-    delay(0.01)
-# finalization code
-close_canvas()
-
+def resume():
+    pass
