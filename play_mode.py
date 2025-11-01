@@ -1,5 +1,6 @@
 from pico2d import *
 
+import title_mode
 import game_framework
 import game_world
 from boy import Boy
@@ -13,7 +14,7 @@ def handle_events():
         if event.type == SDL_QUIT:
             game_framework.quit()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
-            game_framework.quit()
+            game_framework.change_mode(title_mode)
         else:
             boy.handle_event(event)
 
