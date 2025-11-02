@@ -44,24 +44,24 @@ def draw():
     clear_canvas()
 
     background.draw(W/2, H/2)
-    logo_o.draw(W // 4, H - 150, 500, 500)
-    logo_n.draw(W * 3 // 4, H - 250, 450, 350)
+    logo_o.draw(W // 4 - 50, H - 150, 500, 500)
+    logo_n.draw(W * 3 // 4 + 50, H - 250, 450, 350)
     logo_vs.draw(W // 2 + 20 , H - 200, 250, 250)
     # '게임 시작'
     if selected_menu == 0:
-        logo_start.draw(W / 2, H / 2, 500, 500)
+        logo_start.draw(W / 2, H / 2, 450, 450)
     else:
-        logo_start2.draw(W / 2, H / 2, 400, 400)
+        logo_start2.draw(W / 2, H / 2, 350, 350)
     # '조작법'
     if selected_menu == 1:
-        logo_controls.draw(W / 2, H / 2 - 150, 600, 550)
+        logo_controls.draw(W / 2, H / 2 - 150, 550, 500)
     else:
-        logo_controls2.draw(W / 2, H / 2 - 150, 500, 450)
+        logo_controls2.draw(W / 2, H / 2 - 150, 450, 400)
     # '게임 종료'
     if selected_menu == 2:
-        logo_exit.draw(W / 2, H / 2 - 300, 500, 450)
+        logo_exit.draw(W / 2, H / 2 - 300, 450, 400)
     else:
-        logo_exit2.draw(W / 2, H / 2 - 300, 400, 350)
+        logo_exit2.draw(W / 2, H / 2 - 300, 350, 300)
 
     update_canvas()
     pass
