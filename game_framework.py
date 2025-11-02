@@ -2,7 +2,7 @@ running = None
 stack = None
 
 
-def change_mode(mode):
+def change_mode(mode, *args): # *args (가변 인자) 추가
     global stack
     if (len(stack) > 0):
         # execute the current mode's finish function
@@ -10,15 +10,15 @@ def change_mode(mode):
         # remove the current mode
         stack.pop()
     stack.append(mode)
-    mode.init()
+    mode.init(*args) # init() 호출 시 *args 인자 전달
 
 
-def push_mode(mode):
+def push_mode(mode, *args): # *args (가변 인자) 추가
     global stack
     if (len(stack) > 0):
         stack[-1].pause()
     stack.append(mode)
-    mode.init()
+    mode.init(*args) # init() 호출 시 *args 인자 전달
 
 
 def pop_mode():
@@ -39,11 +39,11 @@ def quit():
     running = False
 
 
-def run(start_mode):
+def run(start_mode, *args): # *args (가변 인자) 추가
     global running, stack
     running = True
     stack = [start_mode]
-    start_mode.init()
+    start_mode.init(*args) # init() 호출 시 *args 인자 전달
 
     while running:
         stack[-1].handle_events()

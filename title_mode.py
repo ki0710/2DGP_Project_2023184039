@@ -1,6 +1,7 @@
 from pico2d import *
 import game_framework
 import play_mode
+import select_mode
 
 background = None
 logo_o = None
@@ -17,7 +18,7 @@ selected_menu = 0 # 0: 게임 시작, 1: 게임 종료
 W, H = 1400, 900
 
 def init():
-    global background,logo_o, logo_n,logo_vs,logo_start, logo_exit, logo_controls, logo_start2, logo_controls2, logo_exit2, selected_menu
+    global background,logo_o, logo_n,logo_vs,logo_start, logo_exit, logo_controls, logo_start2, logo_controls2, logo_exit2
 
     background = load_image('background_title.png')
     logo_o = load_image('logo_onpiece.png')
@@ -86,7 +87,7 @@ def handle_events():
 
             elif event.key == SDLK_RETURN or event.key == SDLK_SPACE:  # Enter 또는 Space 키
                 if selected_menu == 0:
-                    game_framework.change_mode(play_mode)
+                    game_framework.change_mode(select_mode)
                 elif selected_menu == 1:
                     game_framework.change_mode(play_mode)
                 elif selected_menu == 2:
