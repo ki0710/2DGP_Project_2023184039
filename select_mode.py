@@ -28,6 +28,8 @@ gaara_choice = None
 icon_1p = None
 icon_2p = None
 
+icon_select = None
+
 all_characters = ['luffy', 'zoro', 'sanji', 'usopp', 'naruto', 'naruto2', 'kakasi', 'gaara']  # 선택 가능한 캐릭터 목록
 num_characters = len(all_characters)
 
@@ -36,6 +38,7 @@ p2_cursor_index = 4
 
 p1_locked = False
 p2_locked = False
+select = False
 
 def p1_right_down(e):
     # 1P는 'D' 키를 사용한다고 가정
@@ -54,13 +57,13 @@ def p2_left_down(e):
     return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_LEFT
 def p2_lock_down(e):
     # 2P는 'RETURN' (Enter) 키를 사용한다고 가정
-    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_1
+    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_KP_1
 
 # --- 리소스 로드/해제 ---
 def init():
     global background, icon_luffy, icon_zoro, icon_sanji, icon_usopp, icon_naruto, icon_naruto2, icon_kakasi, icon_gaara, icon_1p, icon_2p
     global luffy_choice, zoro_choice, sanji_choice, usopp_choice, naruto_choice, naruto2_choice, kakasi_choice, gaara_choice
-    global p1_cursor_index, p2_cursor_index, p1_locked, p2_locked
+    global p1_cursor_index, p2_cursor_index, p1_locked, p2_locked, select, icon_select
 
     background = load_image('background_colosseum.png')
     icon_luffy = load_image('luffy_icon.png')
@@ -81,31 +84,37 @@ def init():
     naruto2_choice = load_image('naruto2_choice.png')
     kakasi_choice = load_image('kakasi_choice.png')
     gaara_choice = load_image('gaara_choice.png')
+    icon_select = load_image('icon_select.png')
     # 초기화
     p1_cursor_index = 0
     p2_cursor_index = 4
     p1_locked = False
     p2_locked = False
+    select = False
 
 def finish():
     global background, icon_luffy, icon_zoro, icon_sanji, icon_usopp, icon_naruto, icon_naruto2, icon_kakasi, icon_gaara, icon_1p, icon_2p
     global luffy_choice, zoro_choice, sanji_choice, usopp_choice, naruto_choice, naruto2_choice, kakasi_choice, gaara_choice
+    global icon_select
 
     del background, icon_luffy, icon_zoro, icon_sanji, icon_usopp, icon_naruto, icon_naruto2, icon_kakasi, icon_gaara, icon_1p, icon_2p
     del luffy_choice, zoro_choice, sanji_choice, usopp_choice, naruto_choice, naruto2_choice, kakasi_choice, gaara_choice
+    del icon_select
 
 def update():
-    global p1_locked, p2_locked
+    global p1_locked, p2_locked, select
 
     # 1P와 2P 모두 선택을 완료하면 다음 모드로 전환
-    if p1_locked and p2_locked:
+    if p1_locked and p2_locked and select:
         # 선택된 캐릭터 이름을 가져옴
         p1_char = all_characters[p1_cursor_index]
         p2_char = all_characters[p2_cursor_index]
         # play_mode로 두 캐릭터 정보를 인자로 전달
+        delay(2)
         game_framework.change_mode(play_mode, p1_char, p2_char)
 
 def draw():
+    global select
     clear_canvas()
 
     background.draw(W // 2, H // 2, W, H)
@@ -121,7 +130,7 @@ def draw():
     elif p1_cursor_index == 4:
         naruto_choice.draw(300, 400, 700, 750)
     elif p1_cursor_index == 5:
-        naruto2_choice.draw(350, 400, 600, 750)
+        naruto2_choice.draw(350, 450, 600, 750)
     elif p1_cursor_index == 6:
         kakasi_choice.draw(300, 400, 400, 750)
     elif p1_cursor_index == 7:
@@ -138,7 +147,7 @@ def draw():
     elif p2_cursor_index == 4:
         naruto_choice.draw(1100, 400, 700, 750)
     elif p2_cursor_index == 5:
-        naruto2_choice.draw(1150, 400, 600, 750)
+        naruto2_choice.draw(1100, 450, 600, 750)
     elif p2_cursor_index == 6:
         kakasi_choice.draw(1100, 400, 400, 750)
     elif p2_cursor_index == 7:
@@ -187,8 +196,16 @@ def draw():
     elif p2_cursor_index == 7:
         icon_2p.draw(1300, 150, 220, 250)
 
-    update_canvas()
+    if p1_locked:
+        icon_select.draw(300, 800, 300, 300)
+        if p2_locked:
+            select = True
+    if p2_locked:
+        icon_select.draw(1100, 800, 300, 300)
+        if p1_locked:
+            select = True
 
+    update_canvas()
 
 def handle_events():
     global p1_cursor_index, p2_cursor_index, p1_locked, p2_locked
