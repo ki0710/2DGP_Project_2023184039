@@ -78,10 +78,10 @@ def handle_events():
             game_framework.quit()
 
         elif event.type == SDL_KEYDOWN:
-            if event.key == SDLK_UP:
+            if event.key == SDLK_UP or event.key == SDLK_w:
                 # 메뉴 선택 위로 (0과 1 사이 순환)
                 selected_menu = (selected_menu - 1) % 3
-            elif event.key == SDLK_DOWN:
+            elif event.key == SDLK_DOWN or event.key == SDLK_s:
                 # 메뉴 선택 아래로
                 selected_menu = (selected_menu + 1) % 3
 
