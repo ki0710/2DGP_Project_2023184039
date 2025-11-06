@@ -120,38 +120,38 @@ def draw():
     background.draw(W // 2, H // 2, W, H)
 
     if p1_cursor_index == 0:
-        luffy_choice.draw(300, 400, 1000, 800)
+        luffy_choice.composite_draw(0, 'h', 250, 400, 1000, 800)
     elif p1_cursor_index == 1:
         zoro_choice.draw(350, 400, 800, 800)
     elif p1_cursor_index == 2:
-        sanji_choice.draw(300, 400, 500, 750)
+        sanji_choice.composite_draw(0,'h',300, 400, 450, 770)
     elif p1_cursor_index == 3:
-        usopp_choice.draw(250, 500, 500, 550)
+        usopp_choice.draw(300, 500, 500, 550)
     elif p1_cursor_index == 4:
         naruto_choice.draw(300, 400, 700, 750)
     elif p1_cursor_index == 5:
-        naruto2_choice.draw(350, 450, 600, 750)
+        naruto2_choice.composite_draw(0, 'h', 300, 500, 550, 700)
     elif p1_cursor_index == 6:
-        kakasi_choice.draw(300, 400, 400, 750)
+        kakasi_choice.composite_draw(0, 'h', 250, 400, 350, 700)
     elif p1_cursor_index == 7:
-        gaara_choice.draw(300, 400, 500, 750)
+        gaara_choice.composite_draw(0, 'h', 300, 400, 450, 700)
 
     if p2_cursor_index == 0:
-        luffy_choice.draw(1100, 400, 1000, 800)
+        luffy_choice.draw(1150, 400, 1000, 800)
     elif p2_cursor_index == 1:
-        zoro_choice.draw(1150, 400, 800, 800)
+        zoro_choice.composite_draw(0, 'h', 1050, 400, 800, 800)
     elif p2_cursor_index == 2:
-        sanji_choice.draw(1100, 400, 500, 750)
+        sanji_choice.draw(1100, 400, 450, 770)
     elif p2_cursor_index == 3:
-        usopp_choice.draw(1100, 500, 500, 550)
+        usopp_choice.composite_draw(0, 'h', 1100, 500, 500, 550)
     elif p2_cursor_index == 4:
-        naruto_choice.draw(1100, 400, 700, 750)
+        naruto_choice.composite_draw(0, 'h',1100, 400, 700, 750)
     elif p2_cursor_index == 5:
-        naruto2_choice.draw(1100, 450, 600, 750)
+        naruto2_choice.draw(1100, 500, 550, 700)
     elif p2_cursor_index == 6:
-        kakasi_choice.draw(1100, 400, 400, 750)
+        kakasi_choice.draw(1150, 400, 350, 700)
     elif p2_cursor_index == 7:
-        gaara_choice.draw(1100, 400, 500, 750)
+        gaara_choice.draw(1100, 400, 450, 700)
 
     icon_luffy.draw(100, 150, 120, 150)
     icon_zoro.draw(250, 150, 120, 150)
