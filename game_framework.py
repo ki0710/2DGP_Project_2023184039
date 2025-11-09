@@ -1,8 +1,10 @@
+import time
+frame_time = 0.0
+
 running = None
 stack = None
 
-
-def change_mode(mode, *args): # *args (가변 인자) 추가
+def change_mode(mode, *arg):
     global stack
     if (len(stack) > 0):
         # execute the current mode's finish function
@@ -10,15 +12,15 @@ def change_mode(mode, *args): # *args (가변 인자) 추가
         # remove the current mode
         stack.pop()
     stack.append(mode)
-    mode.init(*args) # init() 호출 시 *args 인자 전달
+    mode.init(*arg)
 
 
-def push_mode(mode, *args): # *args (가변 인자) 추가
+def push_mode(mode, *arg):
     global stack
     if (len(stack) > 0):
         stack[-1].pause()
     stack.append(mode)
-    mode.init(*args) # init() 호출 시 *args 인자 전달
+    mode.init(*arg)
 
 
 def pop_mode():
@@ -39,16 +41,24 @@ def quit():
     running = False
 
 
-def run(start_mode, *args): # *args (가변 인자) 추가
+def run(start_mode, *arg):
     global running, stack
     running = True
     stack = [start_mode]
-    start_mode.init(*args) # init() 호출 시 *args 인자 전달
+    start_mode.init(*arg)
 
+    # 여기를 채우시오.
+    global frame_time
+    current_time = time.time()
     while running:
         stack[-1].handle_events()
         stack[-1].update()
         stack[-1].draw()
+        frame_time = time.time() - current_time
+        frame_rate = 1.0 / frame_time
+        # print(f'Frame Time: {frame_time:.4f} seconds, Frame Rate: {frame_rate:.2f} FPS')
+        current_time += frame_time
+        # 여기를 채우시오.
 
     # repeatedly delete the top of the stack
     while (len(stack) > 0):
