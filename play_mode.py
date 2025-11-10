@@ -44,7 +44,7 @@ def init(*args):
 
     if p1_char_name == "luffy":
         player1 = Luffy(index = 1)
-        player1.x, player1.y = 300, 85
+        player1.x, player1.y = 300, 89
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
 
@@ -86,7 +86,7 @@ def init(*args):
 
     if p2_char_name == "luffy":
         player2 = Luffy(index = 2)
-        player2.x, player2.y = 1000, 85
+        player2.x, player2.y = 1000, 89
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
     elif p2_char_name == "zoro":

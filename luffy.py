@@ -37,7 +37,7 @@ frame_per_second = frames_per_action * action_per_time
 
 class Luffy:
     def __init__(self, index):
-        self.x, self.y = 400, 85
+        self.x, self.y = 400, 90
         self.frame = 0
         self.face_dir = 1
         self.dir = 0
@@ -110,14 +110,14 @@ class Idle:
             self.boy.image.clip_draw(
                 x, y, w, h,
                 self.boy.x, self.boy.y,
-                70, 85
+                80, 95
             )
         else:
             self.boy.image.clip_composite_draw(
                 x, y, w, h,
                 0, 'h',
                 self.boy.x, self.boy.y,
-                70, 85
+                80, 95
             )
 
 run_frame_data = [
@@ -170,12 +170,12 @@ class Run:
             self.boy.image.clip_draw(
                 x, y, w, h,
                 self.boy.x, self.boy.y,
-                80, 70
+                90, 80
             )
         else:
             self.boy.image.clip_composite_draw(
                 x, y, w, h,
                 0, 'h',
                 self.boy.x, self.boy.y,
-                80, 70
+                90, 80
             )
