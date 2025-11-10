@@ -35,7 +35,7 @@ frames_per_action = 8
 frame_per_second = frames_per_action * action_per_time
 
 
-class Character1:
+class Luffy:
     def __init__(self, index):
         self.x, self.y = 400, 90
         self.frame = 0
@@ -76,12 +76,12 @@ class Character1:
         pass
 
 idle_frame_data = [
-    [18, 1225, 38, 53],
-    [63, 1225, 48, 53],
-    [118, 1225, 39, 52],
-    [167, 1225, 37, 50],
-    [214, 1225, 40, 52],
-    [262, 1225, 37, 53],
+    [18, 1119, 38, 53],
+    [63, 1119, 48, 53],
+    [118, 1119, 39, 52],
+    [167, 1119, 37, 50],
+    [214, 1119, 40, 52],
+    [262, 1119, 37, 53],
 ]
 
 class Idle:
@@ -106,27 +106,29 @@ class Idle:
         w = frame_data[2]
         h = frame_data[3]
 
-        if self.boy.dir == 1:
+        if self.boy.face_dir == 1:
             self.boy.image.clip_draw(
                 x, y, w, h,
                 self.boy.x, self.boy.y,
-                50, 50
+                70, 85
             )
         else:
             self.boy.image.clip_composite_draw(
                 x, y, w, h,
                 0, 'h',
                 self.boy.x, self.boy.y,
-                50, 50
+                70, 85
             )
 
 run_frame_data = [
-    [18, 1225, 38, 53],
-    [63, 1225, 48, 53],
-    [118, 1225, 39, 52],
-    [167, 1225, 37, 50],
-    [214, 1225, 40, 52],
-    [262, 1225, 37, 53],
+    [15, 1055, 41, 54],
+    [62, 1055, 61, 43],
+    [129, 1055, 48, 52],
+    [191, 1055, 38, 48],
+    [240, 1055, 41, 51],
+    [292, 1055, 59, 43],
+    [356, 1055, 46, 52],
+    [407, 1055, 41, 50]
 ]
 
 class Run:
@@ -152,7 +154,7 @@ class Run:
         pass
 
     def do(self):
-        self.boy.frame = (self.boy.frame + frame_per_second * game_framework.frame_time) % 6
+        self.boy.frame = (self.boy.frame + frame_per_second * game_framework.frame_time) % 8
         self.boy.x += self.boy.dir * run_speed_pps * game_framework.frame_time
 
     def draw(self):
@@ -168,12 +170,12 @@ class Run:
             self.boy.image.clip_draw(
                 x, y, w, h,
                 self.boy.x, self.boy.y,
-                50, 50
+                80, 70
             )
         else:
             self.boy.image.clip_composite_draw(
                 x, y, w, h,
                 0, 'h',
                 self.boy.x, self.boy.y,
-                50, 50
+                80, 70
             )
