@@ -37,7 +37,7 @@ frame_per_second = frames_per_action * action_per_time
 
 class Luffy:
     def __init__(self, index):
-        self.x, self.y = 400, 90
+        self.x, self.y = 400, 85
         self.frame = 0
         self.face_dir = 1
         self.dir = 0

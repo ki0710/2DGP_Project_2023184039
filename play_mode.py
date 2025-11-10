@@ -4,7 +4,13 @@ import title_mode
 import game_framework
 import game_world
 from luffy import Luffy
-from naruto import Character2
+from zoro import Zoro
+from sanji import Sanji
+from usopp import Usopp
+from naruto import Naruto
+from naruto2 import Naruto2
+from kakasi import Kakasi
+from gaara import Gaara
 from floor import Floor
 from background import Background
 
