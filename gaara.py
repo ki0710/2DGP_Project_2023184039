@@ -23,26 +23,15 @@ def left_down_2(e):
 def left_up_2(e):
     return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_LEFT
 
-pixel_per_meter = (10.0 / 0.3)        # 10 pixel 30 cm
-run_speed_kmph = 20.0                  # Km / Hour
-run_speed_mpm = (run_speed_kmph * 1000.0 / 60.0)
-run_speed_mps = (run_speed_mpm / 60.0)
-run_speed_pps = (run_speed_mps * pixel_per_meter)
-
-time_per_action = 0.5
-action_per_time = 1.0 / time_per_action
-frames_per_action = 8
-frame_per_second = frames_per_action * action_per_time
-
 
 class Gaara:
     def __init__(self, index):
-        self.x, self.y = 400, 90
+        self.x, self.y = 400, 85
         self.frame = 0
         self.face_dir = 1
         self.dir = 0
         self.index = index
-        self.image = load_image('luffy_sprite.png')
+        self.image = load_image('gaara_sprite.png')
 
         self.IDLE = Idle(self)
         self.Run = Run(self)
@@ -75,13 +64,16 @@ class Gaara:
         self.state_machine.handle_state_event(('INPUT', event))
         pass
 
+idle_time_per_action = 1
+idle_action_per_time = 1.0 / idle_time_per_action
+idle_frames_per_action = 6
+idle_frame_per_second = idle_frames_per_action * idle_action_per_time
+
 idle_frame_data = [
-    [18, 1119, 38, 53],
-    [63, 1119, 48, 53],
-    [118, 1119, 39, 52],
-    [167, 1119, 37, 50],
-    [214, 1119, 40, 52],
-    [262, 1119, 37, 53],
+    [30, 1626, 35, 63],
+    [69, 1626, 33, 63],
+    [113, 1626, 32, 60],
+    [154, 1626, 30, 62],
 ]
 
 class Idle:
@@ -95,7 +87,7 @@ class Idle:
         pass
 
     def do(self):
-        self.boy.frame = (self.boy.frame + frame_per_second * game_framework.frame_time) % 6
+        self.boy.frame = (self.boy.frame + idle_frame_per_second * game_framework.frame_time) % 4
 
     def draw(self):
         frame_int = int(self.boy.frame)
@@ -110,25 +102,34 @@ class Idle:
             self.boy.image.clip_draw(
                 x, y, w, h,
                 self.boy.x, self.boy.y,
-                70, 85
+                55, 80
             )
         else:
             self.boy.image.clip_composite_draw(
                 x, y, w, h,
                 0, 'h',
                 self.boy.x, self.boy.y,
-                70, 85
+                55, 80
             )
 
+pixel_per_meter = (10.0 / 0.3)        # 10 pixel 30 cm
+run_speed_kmph = 20.0                  # Km / Hour
+run_speed_mpm = (run_speed_kmph * 1000.0 / 60.0)
+run_speed_mps = (run_speed_mpm / 60.0)
+run_speed_pps = (run_speed_mps * pixel_per_meter)
+
+run_time_per_action = 0.5
+run_action_per_time = 1.0 / run_time_per_action
+run_frames_per_action = 8
+run_frame_per_second = run_frames_per_action * run_action_per_time
+
 run_frame_data = [
-    [15, 1055, 41, 54],
-    [62, 1055, 61, 43],
-    [129, 1055, 48, 52],
-    [191, 1055, 38, 48],
-    [240, 1055, 41, 51],
-    [292, 1055, 59, 43],
-    [356, 1055, 46, 52],
-    [407, 1055, 41, 50]
+    [265, 1626, 50, 52],
+    [328, 1626, 47, 52],
+    [383, 1626, 49, 51],
+    [439, 1626, 51, 53],
+    [500, 1626, 46, 51],
+    [554, 1626, 49, 55],
 ]
 
 class Run:
@@ -154,7 +155,7 @@ class Run:
         pass
 
     def do(self):
-        self.boy.frame = (self.boy.frame + frame_per_second * game_framework.frame_time) % 8
+        self.boy.frame = (self.boy.frame + run_frame_per_second * game_framework.frame_time) % 6
         self.boy.x += self.boy.dir * run_speed_pps * game_framework.frame_time
 
     def draw(self):
@@ -170,12 +171,12 @@ class Run:
             self.boy.image.clip_draw(
                 x, y, w, h,
                 self.boy.x, self.boy.y,
-                80, 70
+                85, 72
             )
         else:
             self.boy.image.clip_composite_draw(
                 x, y, w, h,
                 0, 'h',
                 self.boy.x, self.boy.y,
-                80, 70
+                85, 72
             )
