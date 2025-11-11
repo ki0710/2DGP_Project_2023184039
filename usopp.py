@@ -63,10 +63,10 @@ class Usopp:
         self.state_machine.handle_state_event(('INPUT', event))
         pass
 
-dile_time_per_action = 1
-dile_action_per_time = 1.0 / dile_time_per_action
-dile_frames_per_action = 6
-dile_frame_per_second = dile_frames_per_action * dile_action_per_time
+idle_time_per_action = 1
+idle_action_per_time = 1.0 / idle_time_per_action
+idle_frames_per_action = 6
+idle_frame_per_second = idle_frames_per_action * idle_action_per_time
 
 idle_frame_data = [
     [279, 1682, 30, 56],
@@ -88,7 +88,7 @@ class Idle:
         pass
 
     def do(self):
-        self.boy.frame = (self.boy.frame + dile_frame_per_second * game_framework.frame_time) % 6
+        self.boy.frame = (self.boy.frame + idle_frame_per_second * game_framework.frame_time) % 6
 
     def draw(self):
         frame_int = int(self.boy.frame)
