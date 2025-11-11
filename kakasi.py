@@ -64,7 +64,7 @@ class Kakasi:
         self.state_machine.handle_state_event(('INPUT', event))
         pass
 
-idle_time_per_action = 1
+idle_time_per_action = 0.5
 idle_action_per_time = 1.0 / idle_time_per_action
 idle_frames_per_action = 6
 idle_frame_per_second = idle_frames_per_action * idle_action_per_time
@@ -115,14 +115,14 @@ class Idle:
             )
 
 pixel_per_meter = (10.0 / 0.3)        # 10 pixel 30 cm
-run_speed_kmph = 20.0                  # Km / Hour
+run_speed_kmph = 30.0                  # Km / Hour
 run_speed_mpm = (run_speed_kmph * 1000.0 / 60.0)
 run_speed_mps = (run_speed_mpm / 60.0)
 run_speed_pps = (run_speed_mps * pixel_per_meter)
 
 run_time_per_action = 0.5
 run_action_per_time = 1.0 / run_time_per_action
-run_frames_per_action = 8
+run_frames_per_action = 6
 run_frame_per_second = run_frames_per_action * run_action_per_time
 
 run_frame_data = [
@@ -173,12 +173,12 @@ class Run:
             self.boy.image.clip_draw(
                 x, y, w, h,
                 self.boy.x, self.boy.y,
-                105, 80
+                105, 85
             )
         else:
             self.boy.image.clip_composite_draw(
                 x, y, w, h,
                 0, 'h',
                 self.boy.x, self.boy.y,
-                105, 80
+                105, 85
             )

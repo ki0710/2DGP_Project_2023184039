@@ -64,9 +64,9 @@ class Sanji:
         self.state_machine.handle_state_event(('INPUT', event))
         pass
 
-idle_time_per_action = 1
+idle_time_per_action = 0.5
 idle_action_per_time = 1.0 / idle_time_per_action
-idle_frames_per_action = 6
+idle_frames_per_action = 4
 idle_frame_per_second = idle_frames_per_action * idle_action_per_time
 
 idle_frame_data = [
@@ -113,7 +113,7 @@ class Idle:
             )
 
 pixel_per_meter = (10.0 / 0.3)        # 10 pixel 30 cm
-run_speed_kmph = 20.0                  # Km / Hour
+run_speed_kmph = 30.0                  # Km / Hour
 run_speed_mpm = (run_speed_kmph * 1000.0 / 60.0)
 run_speed_mps = (run_speed_mpm / 60.0)
 run_speed_pps = (run_speed_mps * pixel_per_meter)
