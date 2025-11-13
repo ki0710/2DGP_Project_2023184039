@@ -1,27 +1,18 @@
 from pico2d import load_image
-from sdl2 import SDL_KEYDOWN, SDL_KEYUP, SDLK_RIGHT, SDLK_LEFT, SDLK_d, SDLK_a
-
+from sdl2 import *
 import game_framework
 from state_machine import StateMachine
 
-# event check functions
-def right_down_1(e):
-    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_d
-def right_up_1(e):
-    return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_d
-def left_down_1(e):
-    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_a
-def left_up_1(e):
-    return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_a
+# --- 키 입력 감지 함수 (기존 방식 유지, 다른 용도로 사용 가능) ---
+def right_down_1(e): return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_d
+def right_up_1(e): return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_d
+def left_down_1(e): return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_a
+def left_up_1(e): return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_a
+def right_down_2(e): return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_RIGHT
+def right_up_2(e): return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_RIGHT
+def left_down_2(e): return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_LEFT
+def left_up_2(e): return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_LEFT
 
-def right_down_2(e):
-    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_RIGHT
-def right_up_2(e):
-    return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_RIGHT
-def left_down_2(e):
-    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_LEFT
-def left_up_2(e):
-    return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_LEFT
 
 class Luffy:
     def __init__(self, index):
@@ -32,26 +23,15 @@ class Luffy:
         self.index = index
         self.image = load_image('luffy_sprite.png')
 
+        # 눌린 키 상태 저장
+        self.pressed_keys = set()
+
+        # 상태 객체 생성
         self.IDLE = Idle(self)
         self.Run = Run(self)
 
-        if self.index == 1:
-            self.state_machine = StateMachine(
-                self.IDLE,
-                {
-                    self.IDLE : {right_up_1 : self.Run, left_up_1  : self.Run, left_down_1  : self.Run, right_down_1  : self.Run},
-                    self.Run : {left_down_1  : self.IDLE, right_down_1  : self.IDLE, left_up_1  : self.IDLE, right_up_1  : self.IDLE},
-                }
-            )
-        else:
-            self.state_machine = StateMachine(
-                self.IDLE,
-                {
-                    self.IDLE: {right_up_2: self.Run, left_up_2: self.Run, left_down_2: self.Run, right_down_2: self.Run},
-                    self.Run: {left_down_2: self.IDLE, right_down_2: self.IDLE, left_up_2: self.IDLE, right_up_2: self.IDLE},
-                }
-            )
-
+        # FSM (전이 규칙 비워두고 수동 전환 중심)
+        self.state_machine = StateMachine(self.IDLE, {})
 
     def update(self):
         self.state_machine.update()
@@ -60,14 +40,49 @@ class Luffy:
         self.state_machine.draw()
 
     def handle_event(self, event):
-        self.state_machine.handle_state_event(('INPUT', event))
-        pass
+        # 방향키 입력 갱신
+        if event.type == SDL_KEYDOWN:
+            if (self.index == 1 and event.key in (SDLK_a, SDLK_d)) or \
+               (self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT)):
+                self.pressed_keys.add(event.key)
 
+        elif event.type == SDL_KEYUP:
+            if (self.index == 1 and event.key in (SDLK_a, SDLK_d)) or \
+               (self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT)):
+                self.pressed_keys.discard(event.key)
+
+        # 키 상태에 따라 상태 전환
+        self._update_state()
+
+    def _update_state(self):
+        # 현재 눌린 키 상태 판단
+        if self.index == 1:
+            left = SDLK_a in self.pressed_keys
+            right = SDLK_d in self.pressed_keys
+        else:
+            left = SDLK_LEFT in self.pressed_keys
+            right = SDLK_RIGHT in self.pressed_keys
+
+        # 전환 로직
+        if left and right:
+            self.state_machine.change_state(self.IDLE)
+            self.dir = 0
+        elif left:
+            self.state_machine.change_state(self.Run)
+            self.dir = self.face_dir = -1
+        elif right:
+            self.state_machine.change_state(self.Run)
+            self.dir = self.face_dir = 1
+        else:
+            self.state_machine.change_state(self.IDLE)
+            self.dir = 0
+
+
+# --- Idle 상태 ---
 idle_time_per_action = 0.5
 idle_action_per_time = 1.0 / idle_time_per_action
 idle_frames_per_action = 6
 idle_frame_per_second = idle_frames_per_action * idle_action_per_time
-
 idle_frame_data = [
     [18, 1119, 38, 53],
     [63, 1119, 48, 53],
@@ -81,10 +96,10 @@ class Idle:
     def __init__(self, boy):
         self.boy = boy
 
-    def enter(self, e):
+    def enter(self, e=None):
         self.boy.dir = 0
 
-    def exit(self, e):
+    def exit(self, e=None):
         pass
 
     def do(self):
@@ -92,34 +107,21 @@ class Idle:
 
     def draw(self):
         frame_int = int(self.boy.frame)
-        frame_data = idle_frame_data[frame_int]
-
-        x = frame_data[0]
-        y = frame_data[1]
-        w = frame_data[2]
-        h = frame_data[3]
-
+        x, y, w, h = idle_frame_data[frame_int]
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(
-                x, y, w, h,
-                self.boy.x, self.boy.y,
-                80, 95
-            )
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y, 80, 95)
         else:
-            self.boy.image.clip_composite_draw(
-                x, y, w, h,
-                0, 'h',
-                self.boy.x, self.boy.y,
-                80, 95
-            )
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, 80, 95)
 
-pixel_per_meter = (10.0 / 0.3)        # 10 pixel 30 cm
-run_speed_kmph = 30.0                  # Km / Hour
+
+# --- Run 상태 ---
+pixel_per_meter = (10.0 / 0.3)
+run_speed_kmph = 30.0
 run_speed_mpm = (run_speed_kmph * 1000.0 / 60.0)
 run_speed_mps = (run_speed_mpm / 60.0)
 run_speed_pps = (run_speed_mps * pixel_per_meter)
 
-run_time_per_action = 0.5
+run_time_per_action = 0.8
 run_action_per_time = 1.0 / run_time_per_action
 run_frames_per_action = 8
 run_frame_per_second = run_frames_per_action * run_action_per_time
@@ -139,22 +141,10 @@ class Run:
     def __init__(self, boy):
         self.boy = boy
 
-    def enter(self, e):
-        if self.boy.index == 1:
-            # P1 (index=1)일 때만 P1 전용 키 체크
-            if right_down_1(e) or left_up_1(e):
-                self.boy.dir = self.boy.face_dir = 1
-            elif left_down_1(e) or right_up_1(e):
-                self.boy.dir = self.boy.face_dir = -1
+    def enter(self, e=None):
+        pass  # 방향은 _update_state에서 이미 처리됨
 
-        elif self.boy.index == 2:
-            # P2 (index=2)일 때만 P2 전용 키 체크
-            if right_down_2(e) or left_up_2(e):
-                self.boy.dir = self.boy.face_dir = 1
-            elif left_down_2(e) or right_up_2(e):
-                self.boy.dir = self.boy.face_dir = -1
-
-    def exit(self, e):
+    def exit(self, e=None):
         pass
 
     def do(self):
@@ -163,23 +153,8 @@ class Run:
 
     def draw(self):
         frame_int = int(self.boy.frame)
-        frame_data = run_frame_data[frame_int]
-
-        x = frame_data[0]
-        y = frame_data[1]
-        w = frame_data[2]
-        h = frame_data[3]
-
+        x, y, w, h = run_frame_data[frame_int]
         if self.boy.dir == 1:
-            self.boy.image.clip_draw(
-                x, y, w, h,
-                self.boy.x, self.boy.y,
-                90, 80
-            )
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y, 90, 80)
         else:
-            self.boy.image.clip_composite_draw(
-                x, y, w, h,
-                0, 'h',
-                self.boy.x, self.boy.y,
-                90, 80
-            )
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, 90, 80)
