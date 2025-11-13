@@ -29,8 +29,9 @@ class Luffy:
         # 상태 객체 생성
         self.IDLE = Idle(self)
         self.Run = Run(self)
+        self.Guard = Guard(self)
 
-        # FSM (전이 규칙 비워두고 수동 전환 중심)
+        # 규칙 비워두고 수동 전환
         self.state_machine = StateMachine(self.IDLE, {})
 
     def update(self):
@@ -42,13 +43,13 @@ class Luffy:
     def handle_event(self, event):
         # 방향키 입력 갱신
         if event.type == SDL_KEYDOWN:
-            if (self.index == 1 and event.key in (SDLK_a, SDLK_d)) or \
-               (self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT)):
+            if (self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s)) or \
+               (self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN)):
                 self.pressed_keys.add(event.key)
 
         elif event.type == SDL_KEYUP:
-            if (self.index == 1 and event.key in (SDLK_a, SDLK_d)) or \
-               (self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT)):
+            if (self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s)) or \
+               (self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN)):
                 self.pressed_keys.discard(event.key)
 
         # 키 상태에 따라 상태 전환
@@ -56,12 +57,14 @@ class Luffy:
 
     def _update_state(self):
         # 현재 눌린 키 상태 판단
-        if self.index == 1:
+        if self.index == 1: #1p
             left = SDLK_a in self.pressed_keys
             right = SDLK_d in self.pressed_keys
-        else:
+            guard = SDLK_s in self.pressed_keys
+        else:               #2p
             left = SDLK_LEFT in self.pressed_keys
             right = SDLK_RIGHT in self.pressed_keys
+            guard = SDLK_DOWN in self.pressed_keys
 
         # 전환 로직
         if left and right:
@@ -76,6 +79,10 @@ class Luffy:
         else:
             self.state_machine.change_state(self.IDLE)
             self.dir = 0
+
+        if guard:
+            self.state_machine.change_state(self.Guard)
+            return
 
 
 # --- Idle 상태 ---
@@ -112,6 +119,32 @@ class Idle:
             self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y, 80, 95)
         else:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, 80, 95)
+
+# --- Guard 상태 ---
+guard_frame_data = [
+    [64, 990, 46, 43],
+]
+
+class Guard:
+    def __init__(self, boy):
+        self.boy = boy
+
+    def enter(self, e=None):
+        self.boy.dir = 0
+
+    def exit(self, e=None):
+        pass
+
+    def do(self):
+        self.boy.frame = 0
+
+    def draw(self):
+        frame_int = int(self.boy.frame)
+        x, y, w, h = guard_frame_data[frame_int]
+        if self.boy.face_dir == 1:
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y-7, 90, 90)
+        else:
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y-7, 90, 90)
 
 
 # --- Run 상태 ---
