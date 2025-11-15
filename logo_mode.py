@@ -21,7 +21,7 @@ def update():
 
 def draw():
     clear_canvas()
-    image.draw(700,450)
+    image.draw(700,450, 1400, 900)
     update_canvas()
     pass
 
