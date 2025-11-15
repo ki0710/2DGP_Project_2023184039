@@ -114,7 +114,7 @@ def update():
         p1_char = all_characters[p1_cursor_index]
         p2_char = all_characters[p2_cursor_index]
         # play_mode로 두 캐릭터 정보를 인자로 전달
-        delay(2)
+        delay(1)
         game_framework.change_mode(select_map_mode, p1_char, p2_char, None)
 
 def draw():

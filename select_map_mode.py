@@ -57,7 +57,7 @@ def update():
         # 선택된 맵 이름을 가져옴
         maps = all_maps[cursor_index]
         # play_mode로 맵 정보를 인자로 전달
-        delay(2)
+        delay(1)
         game_framework.change_mode(play_mode,p1_char, p2_char, maps)
 
 def draw():

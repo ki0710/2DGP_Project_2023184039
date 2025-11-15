@@ -18,8 +18,8 @@ show_controls = False
 selected_menu = 0 # 0: 게임 시작, 1: 게임 종료
 W, H = 1400, 900
 
-def init():
-    global background,logo_o, logo_n,logo_vs,logo_start, logo_exit, logo_controls, logo_start2, logo_controls2, logo_exit2, image_controls
+def open():
+    global background, logo_o, logo_n, logo_vs, logo_start, logo_exit, logo_controls, logo_start2, logo_controls2, logo_exit2, image_controls
 
     background = load_image('background_title.png')
     logo_o = load_image('logo_onpiece.png')
@@ -32,6 +32,9 @@ def init():
     logo_controls2 = load_image('logo_controls2.png')
     logo_exit2 = load_image('logo_exit2.png')
     image_controls = load_image('key_set.png')
+
+def init():
+   pass
 
 def finish():
     global background,logo_o, logo_n,logo_vs,logo_start, logo_exit, logo_controls, logo_start2, logo_controls2, logo_exit2,image_controls
@@ -93,7 +96,7 @@ def handle_events():
                     # 메뉴 선택 아래로
                     selected_menu = (selected_menu + 1) % 3
 
-                elif event.key == SDLK_RETURN or event.key == SDLK_SPACE:  # Enter 또는 Space 키
+                elif event.key == SDLK_j:
                     if selected_menu == 0:
                         game_framework.change_mode(select_character_mode)
                     elif selected_menu == 1:

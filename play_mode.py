@@ -11,8 +11,8 @@ from naruto import Naruto
 from naruto2 import Naruto2
 from kakasi import Kakasi
 from gaara import Gaara
-from floor import Floor
-from background import Background
+from floor import Floor_1, Floor_2, Floor_3, Floor_4, Floor_5
+from background import Background_1, Background_2, Background_3, Background_4, Background_5
 
 player1 = None
 player2 = None
@@ -30,13 +30,35 @@ def handle_events():
                 player2.handle_event(event)
 
 def open(*args):
-    global player1, player2
+    global player1, player2, background
 
-    background = Background()
-    game_world.add_object(background, 0)
+    map_name = args[2] if args and len(args) > 0 else "colosseum"
 
-    floor = Floor()
-    game_world.add_object(floor, 1)
+    if map_name == "colosseum":
+        background = Background_1()
+        game_world.add_object(background, 0)
+        floor = Floor_1()
+        game_world.add_object(floor, 1)
+    elif map_name == "drum":
+        background = Background_2()
+        game_world.add_object(background, 0)
+        floor = Floor_2()
+        game_world.add_object(floor, 1)
+    elif map_name == "marinpord":
+        background = Background_3()
+        game_world.add_object(background, 0)
+        floor = Floor_3()
+        game_world.add_object(floor, 1)
+    elif map_name == "valley":
+        background = Background_4()
+        game_world.add_object(background, 0)
+        floor = Floor_4()
+        game_world.add_object(floor, 1)
+    elif map_name == "village":
+        background = Background_5()
+        game_world.add_object(background, 0)
+        floor = Floor_5()
+        game_world.add_object(floor, 1)
 
     p1_char_name = args[0] if args and len(args) > 0 else "luffy"
     p2_char_name = args[1] if args and len(args) > 1 else "naruto"
