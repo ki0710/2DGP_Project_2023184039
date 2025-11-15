@@ -65,7 +65,7 @@ def init():
     global luffy_choice, zoro_choice, sanji_choice, usopp_choice, naruto_choice, naruto2_choice, kakasi_choice, gaara_choice
     global p1_cursor_index, p2_cursor_index, p1_locked, p2_locked, select, icon_select
 
-    background = load_image('background_colosseum.png')
+    background = load_image('background_select.png')
     icon_luffy = load_image('luffy_icon.png')
     icon_zoro = load_image('zoro_icon.png')
     icon_sanji = load_image('sanji_icon.png')
