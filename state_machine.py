@@ -13,7 +13,6 @@ class StateMachine:
         self.cur_state.draw()
 
     def handle_state_event(self, state_event):
-        # 이벤트 기반 전이 (기존 방식)
         for check_event in self.rules[self.cur_state].keys():
             if check_event(state_event):
                 self.next_state = self.rules[self.cur_state][check_event]
@@ -24,9 +23,8 @@ class StateMachine:
                 return
         print(f'Unhandled Event: {event_to_string(state_event)}')
 
-    # ✅ 새로 추가된 수동 상태 전환 함수
+    # 수동 상태 전환 함수
     def change_state(self, new_state, e=None):
-        """외부에서 강제로 상태를 변경할 때 사용"""
         if self.cur_state is new_state:
             return
         if hasattr(self.cur_state, 'exit'):
