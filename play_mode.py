@@ -29,37 +29,36 @@ def handle_events():
                 player1.handle_event(event)
                 player2.handle_event(event)
 
-
-def init(*args):
+def open(*args):
     global player1, player2
+
+    background = Background()
+    game_world.add_object(background, 0)
+
+    floor = Floor()
+    game_world.add_object(floor, 1)
 
     p1_char_name = args[0] if args and len(args) > 0 else "luffy"
     p2_char_name = args[1] if args and len(args) > 1 else "naruto"
 
-    # background = Background()
-    # game_world.add_object(background,0)
-
-    floor = Floor()
-    game_world.add_object(floor,1)
-
     if p1_char_name == "luffy":
-        player1 = Luffy(index = 1)
+        player1 = Luffy(index=1)
         player1.x, player1.y = 300, 89
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
 
     elif p1_char_name == "zoro":
-        player1 = Zoro(index = 1)
+        player1 = Zoro(index=1)
         player1.x, player1.y = 300, 90
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
     elif p1_char_name == "sanji":
-        player1 = Sanji(index = 1)
+        player1 = Sanji(index=1)
         player1.x, player1.y = 300, 90
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
     elif p1_char_name == "usopp":
-        player1 = Usopp(index = 1)
+        player1 = Usopp(index=1)
         player1.x, player1.y = 300, 87
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
@@ -69,61 +68,64 @@ def init(*args):
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
     elif p1_char_name == "naruto2":
-        player1 = Naruto2(index = 1)
+        player1 = Naruto2(index=1)
         player1.x, player1.y = 300, 93
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
     elif p1_char_name == "kakasi":
-        player1 = Kakasi(index = 1)
+        player1 = Kakasi(index=1)
         player1.x, player1.y = 300, 87
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
     elif p1_char_name == "gaara":
-        player1 = Gaara(index = 1)
+        player1 = Gaara(index=1)
         player1.x, player1.y = 300, 86
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
 
     if p2_char_name == "luffy":
-        player2 = Luffy(index = 2)
+        player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 89
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
     elif p2_char_name == "zoro":
-        player2 = Zoro(index = 2)
+        player2 = Zoro(index=2)
         player2.x, player2.y = 1000, 90
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
     elif p2_char_name == "sanji":
-        player2 = Sanji(index = 2)
+        player2 = Sanji(index=2)
         player2.x, player2.y = 1000, 90
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
     elif p2_char_name == "usopp":
-        player2 = Usopp(index = 2)
+        player2 = Usopp(index=2)
         player2.x, player2.y = 1000, 87
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
     elif p2_char_name == "naruto":
-        player2 = Naruto(index = 2)
+        player2 = Naruto(index=2)
         player2.x, player2.y = 1000, 85
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
     elif p2_char_name == "naruto2":
-        player2 = Naruto2(index = 2)
+        player2 = Naruto2(index=2)
         player2.x, player2.y = 1000, 93
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
     elif p2_char_name == "kakasi":
-        player2 = Kakasi(index = 2)
+        player2 = Kakasi(index=2)
         player2.x, player2.y = 1000, 87
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
     elif p2_char_name == "gaara":
-        player2 = Gaara(index = 2)
+        player2 = Gaara(index=2)
         player2.x, player2.y = 1000, 86
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
+
+def init(*args):
+    pass
 
 def finish():
     game_world.clear()

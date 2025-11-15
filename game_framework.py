@@ -12,7 +12,7 @@ def change_mode(mode, *arg):
         # remove the current mode
         stack.pop()
     stack.append(mode)
-    mode.init(*arg)
+    mode.open(*arg)
 
 
 def push_mode(mode, *arg):
@@ -20,7 +20,7 @@ def push_mode(mode, *arg):
     if (len(stack) > 0):
         stack[-1].pause()
     stack.append(mode)
-    mode.init(*arg)
+    mode.open(*arg)
 
 
 def pop_mode():
@@ -45,7 +45,7 @@ def run(start_mode, *arg):
     global running, stack
     running = True
     stack = [start_mode]
-    start_mode.init(*arg)
+    start_mode.open(*arg)
 
     # 여기를 채우시오.
     global frame_time

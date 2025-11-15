@@ -1,6 +1,6 @@
 from pico2d import *
 import game_framework
-import play_mode
+import select_map_mode
 import title_mode
 
 W, H = 1400, 900
@@ -60,7 +60,7 @@ def p2_lock_down(e):
     return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_KP_1
 
 # --- 리소스 로드/해제 ---
-def init():
+def  open ():
     global background, icon_luffy, icon_zoro, icon_sanji, icon_usopp, icon_naruto, icon_naruto2, icon_kakasi, icon_gaara, icon_1p, icon_2p
     global luffy_choice, zoro_choice, sanji_choice, usopp_choice, naruto_choice, naruto2_choice, kakasi_choice, gaara_choice
     global p1_cursor_index, p2_cursor_index, p1_locked, p2_locked, select, icon_select
@@ -92,6 +92,10 @@ def init():
     p2_locked = False
     select = False
 
+
+def init():
+    pass
+
 def finish():
     global background, icon_luffy, icon_zoro, icon_sanji, icon_usopp, icon_naruto, icon_naruto2, icon_kakasi, icon_gaara, icon_1p, icon_2p
     global luffy_choice, zoro_choice, sanji_choice, usopp_choice, naruto_choice, naruto2_choice, kakasi_choice, gaara_choice
@@ -111,7 +115,7 @@ def update():
         p2_char = all_characters[p2_cursor_index]
         # play_mode로 두 캐릭터 정보를 인자로 전달
         delay(2)
-        game_framework.change_mode(play_mode, p1_char, p2_char)
+        game_framework.change_mode(select_map_mode, p1_char, p2_char, None)
 
 def draw():
     global select
