@@ -60,7 +60,7 @@ def p2_lock_down(e):
     return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_KP_1
 
 # --- 리소스 로드/해제 ---
-def  open ():
+def  open (*args):
     global background, icon_luffy, icon_zoro, icon_sanji, icon_usopp, icon_naruto, icon_naruto2, icon_kakasi, icon_gaara, icon_1p, icon_2p
     global luffy_choice, zoro_choice, sanji_choice, usopp_choice, naruto_choice, naruto2_choice, kakasi_choice, gaara_choice
     global p1_cursor_index, p2_cursor_index, p1_locked, p2_locked, select, icon_select
