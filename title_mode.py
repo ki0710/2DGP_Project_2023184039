@@ -1,6 +1,6 @@
 from pico2d import *
 import game_framework
-import select_mode
+import select_character_mode
 
 background = None
 logo_o = None
@@ -95,7 +95,7 @@ def handle_events():
 
                 elif event.key == SDLK_RETURN or event.key == SDLK_SPACE:  # Enter 또는 Space 키
                     if selected_menu == 0:
-                        game_framework.change_mode(select_mode)
+                        game_framework.change_mode(select_character_mode)
                     elif selected_menu == 1:
                         show_controls = True
                     elif selected_menu == 2:
