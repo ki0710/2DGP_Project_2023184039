@@ -52,6 +52,16 @@ class Luffy:
 
     def update(self):
         self.state_machine.update()
+        self._clamp_x_position()
+
+    def _clamp_x_position(self):
+        min_x = 30
+        max_x = 1370
+        # 위치 제한
+        if self.x < min_x:
+            self.x = min_x
+        elif self.x > max_x:
+            self.x = max_x
 
     def draw(self):
         self.state_machine.draw()
