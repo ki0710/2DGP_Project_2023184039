@@ -72,10 +72,12 @@ class Luffy:
             self.dir = 0
         elif left:
             self.state_machine.change_state(self.Run)
-            self.dir = self.face_dir = -1
+            if not guard:
+                self.dir = self.face_dir = -1
         elif right:
             self.state_machine.change_state(self.Run)
-            self.dir = self.face_dir = 1
+            if not guard:
+                self.dir = self.face_dir = 1
         else:
             self.state_machine.change_state(self.IDLE)
             self.dir = 0
