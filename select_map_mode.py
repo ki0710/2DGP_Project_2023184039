@@ -6,11 +6,13 @@ import title_mode
 
 W, H = 1400, 900
 
+background = None
 background_1 = None
 background_2 = None
 background_3 = None
 background_4 = None
 background_5 = None
+logo = None
 
 all_maps = ['colosseum', 'drum', 'marinpord', 'valley', 'village']  # 선택 가능한 맵 목록
 num_maps = len(all_maps)
@@ -25,17 +27,19 @@ def lock_down(e): return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].k
 
 # --- 리소스 로드/해제 ---
 def open(char1, char2, maps):
-    global background_1, background_2, background_3, background_4, background_5, cursor_index, map_locked
-    global p1_char, p2_char
+    global background, background_1, background_2, background_3, background_4, background_5, cursor_index, map_locked
+    global logo, p1_char, p2_char
 
     p1_char = char1
     p2_char = char2
 
+    background = load_image("background_select.png")
     background_1 = load_image('background_colosseum.png')
     background_2 = load_image('background_drum.png')
     background_3 = load_image('background_marinpord.png')
     background_4 = load_image('background_valley.png')
     background_5 = load_image('background_village.png')
+    logo = load_image('logo_map.png')
 
     # 초기화
     cursor_index = 0
@@ -45,9 +49,9 @@ def init():
     pass
 
 def finish():
-    global background_1, background_2, background_3, background_4, background_5
+    global background, background_1, background_2, background_3, background_4, background_5, logo
 
-    del background_1, background_2, background_3, background_4, background_5
+    del background, background_1, background_2, background_3, background_4, background_5, logo
 
 def update():
     global map_locked
@@ -63,27 +67,38 @@ def update():
 def draw():
     clear_canvas()
 
+    background.draw(W // 2, H // 2)
+    background_1.draw(200, 100, 150, 100)
+    background_2.draw(450, 100, 150, 100)
+    background_3.draw(700, 100, 150, 100)
+    background_4.draw(950, 100, 150, 100)
+    background_5.draw(1200, 100, 150, 100)
+
     current_map_image = None
     if cursor_index == 0:
         current_map_image = background_1
+        background_1.draw(200, 100, 200, 150)
+        logo.draw(200, 100, 350, 250)
     elif cursor_index == 1:
         current_map_image = background_2
+        background_2.draw(450, 100, 200, 150)
+        logo.draw(450, 100, 350, 250)
     elif cursor_index == 2:
         current_map_image = background_3
+        background_3.draw(700, 100, 200, 150)
+        logo.draw(700, 100, 350, 250)
     elif cursor_index == 3:
         current_map_image = background_4
+        background_4.draw(950, 100, 200, 150)
+        logo.draw(950, 100, 350, 250)
     elif cursor_index == 4:
         current_map_image = background_5
+        background_5.draw(1200, 100, 200, 150)
+        logo.draw(1200, 100, 350, 250)
 
     # 화면 상단 70% 정도를 맵 프리뷰 영역으로 사용
     if current_map_image:
-        current_map_image.draw(W // 2, H * 0.55, W, H * 0.7)
-
-    background_1.draw(100, 100, 100, 100)
-    background_2.draw(200, 100, 100, 100)
-    background_3.draw(300, 100, 100, 100)
-    background_4.draw(400, 100, 100, 100)
-    background_5.draw(500, 100, 100, 100)
+        current_map_image.draw(W // 2, H * 0.6, W * 0.7, H * 0.7)
 
     update_canvas()
 
