@@ -4,6 +4,7 @@ from pico2d import *
 class Floor_1:
     def __init__(self):
         self.image = load_image('floor_colosseum.png')
+        self.TOP_Y = 50
 
     def draw(self):
         self.image.draw(700, 30)
@@ -13,15 +14,21 @@ class Floor_1:
         pass
 
     def get_bb(self):
-        return 0, 0, 1600, 50
+        return 0, 0, 1600, self.TOP_Y
+
+    @property
+    def top(self):
+        return self.TOP_Y
 
     def handle_collision(self, group, other):
-        if group == 'player1:floor' or group == 'player2:floor':
-            pass
+        pass
+
+
 
 class Floor_2:
     def __init__(self):
         self.image = load_image('floor_drum.png')
+        self.TOP_Y = 50
 
     def draw(self):
         self.image.draw(700, 30)
@@ -31,15 +38,21 @@ class Floor_2:
         pass
 
     def get_bb(self):
-        return 0, 0, 1600, 50
+        return 0, 0, 1600, self.TOP_Y
+
+    @property
+    def top(self):
+        return self.TOP_Y
 
     def handle_collision(self, group, other):
-        if group == 'player1:floor' or group == 'player2:floor':
-            pass
+        pass
+
+
 
 class Floor_3:
     def __init__(self):
         self.image = load_image('floor_marinpord.png')
+        self.TOP_Y = 50
 
     def draw(self):
         self.image.draw(700, 30)
@@ -49,15 +62,21 @@ class Floor_3:
         pass
 
     def get_bb(self):
-        return 0, 0, 1600, 50
+        return 0, 0, 1600, self.TOP_Y
+
+    @property
+    def top(self):
+        return self.TOP_Y
 
     def handle_collision(self, group, other):
-        if group == 'player1:floor' or group == 'player2:floor':
-            pass
+        pass
+
+
 
 class Floor_4:
     def __init__(self):
         self.image = load_image('floor_valley.png')
+        self.TOP_Y = 50
 
     def draw(self):
         self.image.draw(700, 30)
@@ -67,15 +86,21 @@ class Floor_4:
         pass
 
     def get_bb(self):
-        return 0, 0, 1600, 50
+        return 0, 0, 1600, self.TOP_Y
+
+    @property
+    def top(self):
+        return self.TOP_Y
 
     def handle_collision(self, group, other):
-        if group == 'player1:floor' or group == 'player2:floor':
-            pass
+        pass
+
+
 
 class Floor_5:
     def __init__(self):
         self.image = load_image('floor_village.jpg')
+        self.TOP_Y = 50
 
     def draw(self):
         self.image.draw(700, 30)
@@ -85,8 +110,11 @@ class Floor_5:
         pass
 
     def get_bb(self):
-        return 0, 0, 1600, 50
+        return 0, 0, 1600, self.TOP_Y
+
+    @property
+    def top(self):
+        return self.TOP_Y
 
     def handle_collision(self, group, other):
-        if group == 'player1:floor' or group == 'player2:floor':
-            pass
+        pass
