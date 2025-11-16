@@ -33,8 +33,12 @@ class Luffy:
                 self.Run : {},
                 self.Guard : {},
             })
-        # else: #index == 2:
-        #     self.state_machine = StateMachine(self.IDLE, {})
+        else: #index == 2:
+            self.state_machine = StateMachine(self.IDLE, {
+                self.IDLE: {},
+                self.Run: {},
+                self.Guard: {},
+            })
 
     def _update_state(self):
         # 현재 눌린 키 상태 판단
