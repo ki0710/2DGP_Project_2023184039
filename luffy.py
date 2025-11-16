@@ -1,13 +1,10 @@
-from pico2d import load_image, get_time, draw_rectangle
+from pico2d import *
 from sdl2 import *
 import game_framework
 from state_machine import StateMachine
 
 # --- 키 입력 감지 함수
-def down_up_1(e): return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_s
-def down_up_2(e): return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_DOWN
 def time_out(e): return e[0] == 'TIMEOUT'
-
 
 
 
@@ -28,15 +25,13 @@ class Luffy:
         self.IDLE = Idle(self)
         self.Run = Run(self)
         self.Guard = Guard(self)
-        self.Guard_exit = Guard_exit(self)
 
         # 규칙 비워두고 수동 전환
         if index == 1:
             self.state_machine = StateMachine(self.IDLE, {
                 self.IDLE : {},
                 self.Run : {},
-                self.Guard : {down_up_1: self.Guard_exit},
-                self.Guard_exit : {time_out: self.IDLE}
+                self.Guard : {},
             })
         # else: #index == 2:
         #     self.state_machine = StateMachine(self.IDLE, {})
@@ -82,8 +77,6 @@ class Luffy:
                 return
             self.state_machine.change_state(self.IDLE)
             self.dir = 0
-        # guard
-
 
     def update(self):
         self.is_grounded = False # 프레임 시작 시 false로 초기화
@@ -106,10 +99,10 @@ class Luffy:
                 self.pressed_keys.discard(event.key)
             elif self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN):
                 self.pressed_keys.discard(event.key)
-        # 키 상태에 따라 상태 전환
-        self._update_state()
 
         self.state_machine.handle_state_event(('INPUT', event))
+        # 키 상태에 따라 상태 전환
+        self._update_state()
 
     def _clamp_x_position(self):
         min_x = 30
@@ -200,35 +193,6 @@ class Guard:
         else:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y-7, 90, 90)
 
-guard_exit_frame_data = [
-    [114, 990, 46, 50],
-]
-class Guard_exit:
-    def __init__(self, boy):
-        self.boy = boy
-        self.time = 0
-
-    def enter(self, e=None):
-        self.boy.dir = 0
-        self.time = get_time()
-
-    def exit(self, e=None):
-        pass
-
-    def do(self):
-        self.boy.frame = 0
-        if get_time() - self.time > 0.1:
-            self.boy.state_machine.handle_state_event(('TIMEOUT', None))
-        pass
-
-    def draw(self):
-        frame_int = int(self.boy.frame)
-        x, y, w, h = guard_exit_frame_data[frame_int]
-        if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y-7, 90, 90)
-        else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y-7, 90, 90)
-
 # --- Run 상태 ---
 pixel_per_meter = (10.0 / 0.3)
 run_speed_kmph = 30.0
@@ -272,3 +236,5 @@ class Run:
             self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y, 90, 80)
         else:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, 90, 80)
+
+

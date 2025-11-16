@@ -1,4 +1,4 @@
-from pico2d import load_image
+from pico2d import *
 
 
 class Floor_1:
@@ -7,9 +7,17 @@ class Floor_1:
 
     def draw(self):
         self.image.draw(700, 30)
+        draw_rectangle(*self.get_bb())
 
     def update(self):
         pass
+
+    def get_bb(self):
+        return 0, 0, 1600, 50
+
+    def handle_collision(self, group, other):
+        if group == 'player1:floor' or group == 'player2:floor':
+            pass
 
 class Floor_2:
     def __init__(self):
@@ -17,9 +25,17 @@ class Floor_2:
 
     def draw(self):
         self.image.draw(700, 30)
+        draw_rectangle(*self.get_bb())
 
     def update(self):
         pass
+
+    def get_bb(self):
+        return 0, 0, 1600, 50
+
+    def handle_collision(self, group, other):
+        if group == 'player1:floor' or group == 'player2:floor':
+            pass
 
 class Floor_3:
     def __init__(self):
@@ -27,9 +43,17 @@ class Floor_3:
 
     def draw(self):
         self.image.draw(700, 30)
+        draw_rectangle(*self.get_bb())
 
     def update(self):
         pass
+
+    def get_bb(self):
+        return 0, 0, 1600, 50
+
+    def handle_collision(self, group, other):
+        if group == 'player1:floor' or group == 'player2:floor':
+            pass
 
 class Floor_4:
     def __init__(self):
@@ -37,9 +61,17 @@ class Floor_4:
 
     def draw(self):
         self.image.draw(700, 30)
+        draw_rectangle(*self.get_bb())
 
     def update(self):
         pass
+
+    def get_bb(self):
+        return 0, 0, 1600, 50
+
+    def handle_collision(self, group, other):
+        if group == 'player1:floor' or group == 'player2:floor':
+            pass
 
 class Floor_5:
     def __init__(self):
@@ -47,6 +79,14 @@ class Floor_5:
 
     def draw(self):
         self.image.draw(700, 30)
+        draw_rectangle(*self.get_bb())
 
     def update(self):
         pass
+
+    def get_bb(self):
+        return 0, 0, 1600, 50
+
+    def handle_collision(self, group, other):
+        if group == 'player1:floor' or group == 'player2:floor':
+            pass

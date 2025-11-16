@@ -30,7 +30,7 @@ def handle_events():
                 player2.handle_event(event)
 
 def open(*args):
-    global player1, player2, background
+    global player1, player2, background, floor
 
     map_name = args[2] if args and len(args) > 0 else "colosseum"
 
@@ -147,14 +147,16 @@ def open(*args):
         game_world.add_object(player2, 1)
 
 def init(*args):
-    pass
+    game_world.add_collision_pair('player1:player2', player1, player2)
+    game_world.add_collision_pair('player1:floor', player1, floor)
+    game_world.add_collision_pair('player2:floor', player2, floor)
 
 def finish():
     game_world.clear()
 
 def update():
     game_world.update()
-
+    game_world.handle_collisions()
 
 def draw():
     clear_canvas()
