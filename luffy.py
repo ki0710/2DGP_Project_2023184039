@@ -3,11 +3,10 @@ from sdl2 import *
 import game_framework
 from state_machine import StateMachine
 
-# --- 키 입력 감지 함수
-def time_out(e): return e[0] == 'TIMEOUT'
 
-
-
+# =========================================================
+# LUFFY 클래스
+# =========================================================
 class Luffy:
     def __init__(self, index):
         self.x, self.y = 400, 90
@@ -18,117 +17,163 @@ class Luffy:
         self.is_grounded = True
         self.image = load_image('luffy_sprite.png')
 
-        # 눌린 키 상태 저장
+        # 눌린 키 상태
         self.pressed_keys = set()
+
+        # 점프 관련 변수
+        self.jump_velocity = 0.0
+        self.jump_speed = 800
+        self.gravity = 2000
+        self.jump_count = 2
+        self.is_jumping = False
+        self.base_y = 90
 
         # 상태 객체 생성
         self.IDLE = Idle(self)
         self.Run = Run(self)
         self.Guard = Guard(self)
+        self.Jump = Jump(self)
+        self.Attack = Attack(self)
 
-        # 규칙 비워두고 수동 전환
-        if index == 1:
-            self.state_machine = StateMachine(self.IDLE, {
-                self.IDLE : {},
-                self.Run : {},
-                self.Guard : {},
-            })
-        else: #index == 2:
-            self.state_machine = StateMachine(self.IDLE, {
-                self.IDLE: {},
-                self.Run: {},
-                self.Guard: {},
-            })
+        # 상태 머신 초기화
+        self.state_machine = StateMachine(self.IDLE, {
+            self.IDLE: {},
+            self.Run: {},
+            self.Guard: {},
+            self.Jump: {},
+            self.Attack: {},
+        })
 
     def _update_state(self):
-        # 현재 눌린 키 상태 판단
-        if self.index == 1: #1p
+        # 입력 감지
+        if self.index == 1:
             left = SDLK_a in self.pressed_keys
             right = SDLK_d in self.pressed_keys
             guard = SDLK_s in self.pressed_keys
-        else:               #2p
+            jump = SDLK_k in self.pressed_keys
+            attack = SDLK_j in self.pressed_keys
+        else:
             left = SDLK_LEFT in self.pressed_keys
             right = SDLK_RIGHT in self.pressed_keys
             guard = SDLK_DOWN in self.pressed_keys
+            jump = SDLK_KP_2 in self.pressed_keys
+            attack = SDLK_KP_1 in self.pressed_keys
 
-        # 전환 로직
-        # run / idle / guard
+        # 공격 중에는 상태 변경 금지
+        if isinstance(self.state_machine.cur_state, Attack):
+            return
+
+        # 점프 중이면 이동만 처리
+        if self.is_jumping:
+            self.dir = 0
+            if left and not right:
+                self.dir = self.face_dir = -1
+            elif right and not left:
+                self.dir = self.face_dir = 1
+            return
+
+        # 점프 시작
+        if not guard and jump and self.jump_count > 0:
+            self.state_machine.change_state(self.Jump)
+            return
+
+        # 공격 입력
+        if not guard:
+            if attack:
+                self.state_machine.change_state(self.Attack)
+                return
+
+        # 나머지 이동/가드 처리
         if left and right:
             if guard:
                 self.state_machine.change_state(self.Guard)
                 self.dir = 0
-                return
-            self.state_machine.change_state(self.IDLE)
-            self.dir = 0
+            else:
+                self.state_machine.change_state(self.IDLE)
+                self.dir = 0
+
         elif left:
             if guard:
                 self.state_machine.change_state(self.Guard)
                 self.dir = 0
-                return
-            self.state_machine.change_state(self.Run)
-            self.dir = self.face_dir = -1
+            else:
+                self.state_machine.change_state(self.Run)
+                self.dir = self.face_dir = -1
+
         elif right:
             if guard:
                 self.state_machine.change_state(self.Guard)
                 self.dir = 0
-                return
-            self.state_machine.change_state(self.Run)
-            self.dir = self.face_dir = 1
+            else:
+                self.state_machine.change_state(self.Run)
+                self.dir = self.face_dir = 1
         else:
             if guard:
                 self.state_machine.change_state(self.Guard)
                 self.dir = 0
-                return
-            self.state_machine.change_state(self.IDLE)
-            self.dir = 0
+            else:
+                self.state_machine.change_state(self.IDLE)
+                self.dir = 0
 
     def update(self):
-        self.is_grounded = False # 프레임 시작 시 false로 초기화
         self.state_machine.update()
         self._clamp_x_position()
+        if not self.is_jumping:
+            self.y = self.base_y
 
     def draw(self):
         self.state_machine.draw()
         draw_rectangle(*self.get_bb())
 
     def handle_event(self, event):
-        # 방향키 입력 갱신
+        # 키 입력 기록
         if event.type == SDL_KEYDOWN:
-            if self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s):
+            if self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s, SDLK_k, SDLK_j):
                 self.pressed_keys.add(event.key)
-            elif self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN):
+            elif self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN, SDLK_KP_2, SDLK_KP_1):
                 self.pressed_keys.add(event.key)
+
         elif event.type == SDL_KEYUP:
-            if self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s):
+            if self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s, SDLK_k, SDLK_j):
                 self.pressed_keys.discard(event.key)
-            elif self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN):
+            elif self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN, SDLK_KP_2, SDLK_KP_1):
                 self.pressed_keys.discard(event.key)
 
         self.state_machine.handle_state_event(('INPUT', event))
-        # 키 상태에 따라 상태 전환
         self._update_state()
 
     def _clamp_x_position(self):
-        min_x = 30
-        max_x = 1370
-        # 위치 제한
-        if self.x < min_x:
-            self.x = min_x
-        elif self.x > max_x:
-            self.x = max_x
+        self.x = max(30, min(1370, self.x))
 
     def get_bb(self):
         return self.x - 20, self.y - 40, self.x + 20, self.y + 40
 
     def handle_collision(self, group, other):
-        if group == 'player1:floor' or group == 'player2:floor':
+        if group in ('player1:floor', 'player2:floor'):
             self.is_grounded = True
+            self.y = self.base_y
+            self.is_jumping = False
+            self.jump_velocity = 0
+            self.jump_count = 2
 
-# --- Idle 상태 ---
+            if self.index == 1:
+                self.pressed_keys.discard(SDLK_k)
+            else:
+                self.pressed_keys.discard(SDLK_KP_2)
+
+            self._update_state()
+            return
+
+
+# =========================================================
+# STATE CLASSES
+# =========================================================
+
 idle_time_per_action = 0.5
 idle_action_per_time = 1.0 / idle_time_per_action
 idle_frames_per_action = 6
 idle_frame_per_second = idle_frames_per_action * idle_action_per_time
+
 idle_frame_data = [
     [18, 1119, 38, 53],
     [63, 1119, 48, 53],
@@ -159,16 +204,18 @@ class Idle:
         else:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, 80, 95)
 
-# --- Guard 상태 ---
+
+# Guard
 guard_frame_data = [
     [15, 990, 41, 50],
     [64, 990, 46, 43],
     [114, 990, 46, 50],
 ]
+
 class Guard:
     def __init__(self, boy):
         self.boy = boy
-        self.state = 'enter'  # enter / hold / exit
+        self.state = 'enter'
         self.time = 0
 
     def enter(self, e=None):
@@ -180,12 +227,10 @@ class Guard:
         pass
 
     def do(self):
-        # enter 모션
         if self.state == 'enter':
             self.boy.frame = 0
             if get_time() - self.time > 0.12:
                 self.state = 'hold'
-        # hold 모션
         elif self.state == 'hold':
             self.boy.frame = 1
 
@@ -197,7 +242,8 @@ class Guard:
         else:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y-7, 90, 90)
 
-# --- Run 상태 ---
+
+# Run
 pixel_per_meter = (10.0 / 0.3)
 run_speed_kmph = 30.0
 run_speed_mpm = (run_speed_kmph * 1000.0 / 60.0)
@@ -208,6 +254,7 @@ run_time_per_action = 0.8
 run_action_per_time = 1.0 / run_time_per_action
 run_frames_per_action = 8
 run_frame_per_second = run_frames_per_action * run_action_per_time
+
 run_frame_data = [
     [15, 1055, 41, 54],
     [62, 1055, 61, 43],
@@ -224,7 +271,7 @@ class Run:
         self.boy = boy
 
     def enter(self, e=None):
-        pass  # 방향은 _update_state에서 이미 처리됨
+        pass
 
     def exit(self, e=None):
         pass
@@ -241,4 +288,105 @@ class Run:
         else:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, 90, 80)
 
+
+# Jump
+jump_frame_data = [
+    [70, 805, 33, 51],
+    [251, 805, 36, 52],
+]
+
+class Jump:
+    def __init__(self, boy):
+        self.boy = boy
+
+    def enter(self, e=None):
+        if self.boy.y <= self.boy.base_y:
+            self.boy.is_jumping = True
+            self.boy.jump_velocity = self.boy.jump_speed
+            self.boy.frame = 0
+
+        self.boy.jump_count -= 1
+
+    def exit(self, e=None):
+        pass
+
+    def do(self):
+        dt = game_framework.frame_time
+
+        self.boy.y += self.boy.jump_velocity * dt
+        self.boy.jump_velocity -= self.boy.gravity * dt
+
+        self.boy.x += self.boy.dir * run_speed_pps * dt
+
+        if self.boy.jump_velocity > 0:
+            self.boy.frame = 0
+        else:
+            self.boy.frame = 1
+
+    def draw(self):
+        frame_int = int(self.boy.frame)
+        x, y, w, h = jump_frame_data[frame_int]
+        if self.boy.face_dir == 1:
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y, 80, 95)
+        else:
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, 80, 95)
+
+
+# =========================================================
+# Attack (최종 수정본)
+# =========================================================
+
+attack_time_per_action = 0.2
+attack_action_per_time = 1.0 / attack_time_per_action
+attack_frames_per_action = 3
+attack_frame_per_second = attack_frames_per_action * attack_action_per_time
+
+attack_frame_data = [
+    [455, 648, 50, 50],
+    [516, 648, 64, 48],
+    [593, 648, 47, 49],
+]
+
+
+class Attack:
+    def __init__(self, boy):
+        self.boy = boy
+
+    def enter(self, e):
+        self.boy.frame = 0
+        self.boy.dir = 0
+
+
+    def exit(self, e):
+        # 공격키 제거 (반복 공격 방지)
+        if self.boy.index == 1:
+            self.boy.pressed_keys.discard(SDLK_j)
+        else:
+            self.boy.pressed_keys.discard(SDLK_KP_1)
+        pass
+
+    def do(self):
+        dt = game_framework.frame_time
+
+        # ★ 공격 중 살짝 앞으로 이동
+        forward_speed = 100       # 필요하면 150~400 사이에서 조절
+        self.boy.x += self.boy.face_dir * forward_speed * dt
+
+        # 프레임 증가 (1회 재생)
+        self.boy.frame += attack_frame_per_second * dt
+
+        # 끝나면 Idle로 복귀
+        if self.boy.frame >= 3:
+            self.boy.state_machine.change_state(self.boy.IDLE)
+            return
+
+    def draw(self):
+        frame_int = int(self.boy.frame)
+        x, y, w, h = attack_frame_data[frame_int]
+
+        if self.boy.face_dir == 1:
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x+10, self.boy.y-5, 100, 80)
+        else:
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h',
+                                               self.boy.x-10, self.boy.y-5, 100, 80)
 
