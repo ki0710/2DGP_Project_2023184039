@@ -22,7 +22,7 @@ class Luffy:
 
         # 점프 관련 변수
         self.jump_velocity = 0.0
-        self.jump_speed = 800
+        self.jump_speed = 700
         self.gravity = 2000
         self.jump_count = 2
         self.is_jumping = False
@@ -90,6 +90,14 @@ class Luffy:
 
         # 점프 중일 때 상태 전이 (점프 공격 우선 처리)
         if self.is_jumping:
+            # --- [더블 점프 로직 추가] ---
+            # 이미 공중에 있고, 점프 키가 눌려 있으며, 남은 점프 횟수가 0보다 클 때
+            if jump and self.jump_count > 0:
+                # 상태 전환이 아니라 직접 더블 점프 물리 적용
+                if self.do_double_jump():
+                    # 성공적으로 더블점프 처리됨 -> 바로 리턴 (더 이상 상태 전환 안 함)
+                    return
+
             # 점프 중 아래 + 공격 (JumpDownAttack)
             if guard and attack:
                 self.state_machine.change_state(self.JumpDownAttack)
@@ -108,7 +116,7 @@ class Luffy:
                 self.dir = self.face_dir = 1
             return  # 점프 중이면 지상 상태 로직은 무시
 
-        # 점프 시작 (지상 상태에서 점프 입력)
+            # (이하 지상 점프 시작 로직은 그대로 유지)
         if not guard and jump and self.jump_count > 0:
             self.state_machine.change_state(self.Jump)
             return
@@ -195,6 +203,23 @@ class Luffy:
         self.state_machine.handle_state_event(('INPUT', event))
         self._update_state()
 
+    def do_double_jump(self):
+        # 더블 점프 시도 (외부에서 직접 호출)
+        if self.jump_count <= 0:
+            return False
+        # 소모
+        self.jump_count -= 1
+        # 점프 물리값 설정
+        self.is_jumping = True
+        self.jump_velocity = self.jump_speed
+        self.frame = 0
+        # 버그 방지: 점프키 즉시 소비
+        if self.index == 1:
+            self.pressed_keys.discard(SDLK_k)
+        else:
+            self.pressed_keys.discard(SDLK_KP_2)
+        return True
+
     def _clamp_x_position(self):
         self.x = max(30, min(1370, self.x))
 
@@ -264,46 +289,6 @@ class Idle:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, 80, 95)
 
 
-# Guard
-guard_frame_data = [
-    [15, 990, 41, 50],
-    [64, 990, 46, 43],
-    [114, 990, 46, 50],
-]
-
-
-class Guard:
-    # ... (내용 생략)
-    def __init__(self, boy):
-        self.boy = boy
-        self.state = 'enter'
-        self.time = 0
-
-    def enter(self, e=None):
-        self.boy.dir = 0
-        self.state = 'enter'
-        self.time = get_time()
-
-    def exit(self, e=None):
-        pass
-
-    def do(self):
-        if self.state == 'enter':
-            self.boy.frame = 0
-            if get_time() - self.time > 0.12:
-                self.state = 'hold'
-        elif self.state == 'hold':
-            self.boy.frame = 1
-
-    def draw(self):
-        frame_int = int(self.boy.frame)
-        x, y, w, h = guard_frame_data[frame_int]
-        if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y - 7, 90, 90)
-        else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y - 7, 90, 90)
-
-
 # Run
 pixel_per_meter = (10.0 / 0.3)
 run_speed_kmph = 30.0
@@ -326,8 +311,6 @@ run_frame_data = [
     [356, 1055, 46, 52],
     [407, 1055, 41, 50]
 ]
-
-
 class Run:
     # ... (내용 생략)
     def __init__(self, boy):
@@ -350,54 +333,6 @@ class Run:
             self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y, 90, 80)
         else:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, 90, 80)
-
-
-# Jump
-jump_frame_data = [
-    [70, 805, 33, 51],
-    [251, 805, 36, 52],
-]
-
-
-class Jump:
-    # ... (내용 생략)
-    def __init__(self, boy):
-        self.boy = boy
-
-    def enter(self, e=None):
-        if self.boy.y <= self.boy.base_y:
-            self.boy.is_jumping = True
-            self.boy.jump_velocity = self.boy.jump_speed
-            self.boy.frame = 0
-
-        self.boy.jump_count -= 1
-
-    def exit(self, e=None):
-        pass
-
-    def do(self):
-        dt = game_framework.frame_time
-
-        self.boy.y += self.boy.jump_velocity * dt
-        self.boy.jump_velocity -= self.boy.gravity * dt
-
-        self.boy.x += self.boy.dir * run_speed_pps * dt
-
-        if self.boy.jump_velocity > 0:
-            self.boy.frame = 0
-        else:
-            self.boy.frame = 1
-
-        if self.boy.y <= self.boy.base_y and self.boy.is_jumping:
-            self.boy.state_machine.change_state(self.boy.IDLE)
-
-    def draw(self):
-        frame_int = int(self.boy.frame)
-        x, y, w, h = jump_frame_data[frame_int]
-        if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y, 80, 95)
-        else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, 80, 95)
 
 
 # Dash
@@ -448,6 +383,45 @@ class Dash:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y - 5, 100, 80)
 
 
+
+# Guard
+guard_frame_data = [
+    [15, 990, 41, 50],
+    [64, 990, 46, 43],
+    [114, 990, 46, 50],
+]
+class Guard:
+    # ... (내용 생략)
+    def __init__(self, boy):
+        self.boy = boy
+        self.state = 'enter'
+        self.time = 0
+
+    def enter(self, e=None):
+        self.boy.dir = 0
+        self.state = 'enter'
+        self.time = get_time()
+
+    def exit(self, e=None):
+        pass
+
+    def do(self):
+        if self.state == 'enter':
+            self.boy.frame = 0
+            if get_time() - self.time > 0.12:
+                self.state = 'hold'
+        elif self.state == 'hold':
+            self.boy.frame = 1
+
+    def draw(self):
+        frame_int = int(self.boy.frame)
+        x, y, w, h = guard_frame_data[frame_int]
+        if self.boy.face_dir == 1:
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y - 7, 90, 90)
+        else:
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y - 7, 90, 90)
+
+
 # Attack (지상 공격)
 attack_time_per_action = 0.2
 attack_action_per_time = 1.0 / attack_time_per_action
@@ -459,8 +433,6 @@ attack_frame_data = [
     [516, 648, 64, 48],
     [593, 648, 47, 49],
 ]
-
-
 class Attack:
     # ... (내용 생략)
     def __init__(self, boy):
@@ -500,78 +472,53 @@ class Attack:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 10, self.boy.y - 5, 100, 80)
 
 
-# Special Attack
-special_attack_time_per_action = 0.8
-special_attack_action_per_time = 1.0 / special_attack_time_per_action
-special_attack_frames_per_action = 13
-special_attack_frame_per_second = special_attack_frames_per_action * special_attack_action_per_time
-
-special_attack_frame_data = [
-    [22, 98, 44, 51],
-    [87, 98, 109, 54],
-    [213, 98, 123, 52],
-    [355, 98, 138, 54],
-    [512, 98, 144, 54],
-    [680, 98, 144, 51],
-    [27, 21, 143, 51],
-    [186, 21, 124, 54],
-    [329, 21, 111, 50],
-    [458, 21, 147, 50],
-    [623, 21, 85, 39],
-    [725, 21, 62, 50],
-    [803, 21, 37, 47],
+# Jump
+jump_frame_data = [
+    [70, 805, 33, 51],
+    [251, 805, 36, 52],
 ]
-
-
-class SpecialAttack:
+class Jump:
     # ... (내용 생략)
     def __init__(self, boy):
         self.boy = boy
 
-    def enter(self, e):
-        self.boy.frame = 0
-        self.boy.dir = 0
+    def enter(self, e=None):
+        if not self.boy.is_jumping:
+            self.boy.is_jumping = True
+            self.boy.frame = 0
 
-    def exit(self, e):
-        if self.boy.index == 1:
-            self.boy.pressed_keys.discard(SDLK_u)
+            self.boy.jump_count -= 1
+            self.boy.jump_velocity = self.boy.jump_speed
         else:
-            self.boy.pressed_keys.discard(SDLK_KP_4)
+            self.boy.frame = 0
+
+    def exit(self, e=None):
         pass
-        if self.boy.face_dir == 1:
-            self.boy.x += 100
-        else:
-            self.boy.x -= 100
 
     def do(self):
         dt = game_framework.frame_time
 
-        if self.boy.frame >= 8:
-            forward_speed = 100
-            self.boy.x += self.boy.face_dir * forward_speed * dt
+        self.boy.y += self.boy.jump_velocity * dt
+        self.boy.jump_velocity -= self.boy.gravity * dt
 
-        self.boy.frame += special_attack_frame_per_second * dt
+        self.boy.x += self.boy.dir * run_speed_pps * dt
 
-        if self.boy.frame >= 13:
+        if self.boy.jump_velocity > 0:
             self.boy.frame = 0
+        else:
+            self.boy.frame = 1
+
+        if self.boy.y <= self.boy.base_y and self.boy.is_jumping:
             self.boy.state_machine.change_state(self.boy.IDLE)
-            return
 
     def draw(self):
         frame_int = int(self.boy.frame)
-        x, y, w, h = special_attack_frame_data[frame_int]
-
+        x, y, w, h = jump_frame_data[frame_int]
         if self.boy.face_dir == 1:
-            if self.boy.frame >= 8:
-                self.boy.image.clip_draw(x, y, w, h, self.boy.x + 100, self.boy.y - 5, 200, 80)
-            else:
-                self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y - 5, 200, 80)
-
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y, 80, 95)
         else:
-            if self.boy.frame >= 8:
-                self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 100, self.boy.y - 5, 200, 80)
-            else:
-                self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y - 5, 200, 80)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, 80, 95)
+
 
 
 # JumpAttack (점프 공격)
@@ -585,8 +532,6 @@ jump_attack_frame_data = [
     [516, 648, 64, 48],
     [593, 648, 47, 49],
 ]
-
-
 class JumpAttack:
     # ... (내용 생략)
     def __init__(self, boy):
@@ -647,8 +592,6 @@ jump_down_attack_frame_data = [
     [516, 648, 64, 48],
     [593, 648, 47, 49],
 ]
-
-
 class JumpDownAttack:
     def __init__(self, boy):
         self.boy = boy
@@ -697,3 +640,74 @@ class JumpDownAttack:
             self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y, scale_w, scale_h)
         else:
             self.boy.image.clip_composite_draw(x, y, w, h, -180, 'h', self.boy.x, self.boy.y, scale_w, scale_h)
+
+# Special Attack
+special_attack_time_per_action = 0.8
+special_attack_action_per_time = 1.0 / special_attack_time_per_action
+special_attack_frames_per_action = 13
+special_attack_frame_per_second = special_attack_frames_per_action * special_attack_action_per_time
+
+special_attack_frame_data = [
+    [22, 98, 44, 51],
+    [87, 98, 109, 54],
+    [213, 98, 123, 52],
+    [355, 98, 138, 54],
+    [512, 98, 144, 54],
+    [680, 98, 144, 51],
+    [27, 21, 143, 51],
+    [186, 21, 124, 54],
+    [329, 21, 111, 50],
+    [458, 21, 147, 50],
+    [623, 21, 85, 39],
+    [725, 21, 62, 50],
+    [803, 21, 37, 47],
+]
+class SpecialAttack:
+    # ... (내용 생략)
+    def __init__(self, boy):
+        self.boy = boy
+
+    def enter(self, e):
+        self.boy.frame = 0
+        self.boy.dir = 0
+
+    def exit(self, e):
+        if self.boy.index == 1:
+            self.boy.pressed_keys.discard(SDLK_u)
+        else:
+            self.boy.pressed_keys.discard(SDLK_KP_4)
+        pass
+        if self.boy.face_dir == 1:
+            self.boy.x += 100
+        else:
+            self.boy.x -= 100
+
+    def do(self):
+        dt = game_framework.frame_time
+
+        if self.boy.frame >= 8:
+            forward_speed = 100
+            self.boy.x += self.boy.face_dir * forward_speed * dt
+
+        self.boy.frame += special_attack_frame_per_second * dt
+
+        if self.boy.frame >= 13:
+            self.boy.frame = 0
+            self.boy.state_machine.change_state(self.boy.IDLE)
+            return
+
+    def draw(self):
+        frame_int = int(self.boy.frame)
+        x, y, w, h = special_attack_frame_data[frame_int]
+
+        if self.boy.face_dir == 1:
+            if self.boy.frame >= 8:
+                self.boy.image.clip_draw(x, y, w, h, self.boy.x + 100, self.boy.y - 5, 200, 80)
+            else:
+                self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y - 5, 200, 80)
+
+        else:
+            if self.boy.frame >= 8:
+                self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 100, self.boy.y - 5, 200, 80)
+            else:
+                self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y - 5, 200, 80)
