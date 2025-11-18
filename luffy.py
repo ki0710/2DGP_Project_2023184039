@@ -122,13 +122,14 @@ class Luffy:
             return
 
         # 대시 입력
-        if dash:
-            now = get_time()
-            if now - self.last_dash_time >= self.dash_cooldown:
-                self.state_machine.change_state(self.Dash)
-                return
-            else:
-                pass
+        if not guard:
+            if dash:
+                now = get_time()
+                if now - self.last_dash_time >= self.dash_cooldown:
+                    self.state_machine.change_state(self.Dash)
+                    return
+                else:
+                    pass
 
         # 공격 입력 (지상)
         if not guard:
