@@ -28,11 +28,19 @@ class Luffy:
         self.is_jumping = False
         self.base_y = 90
 
+        # 대시 관련 변수
+        self.dash_start_time = 0
+        self.dash_duration = 0.20   # 대시 유지
+        self.dash_speed = 700       # 대시 속도
+        self.last_dash_time = -999  # 마지막 대시 사용 시각
+        self.dash_cooldown = 0.6    # 쿨타임
+
         # 상태 객체 생성
         self.IDLE = Idle(self)
         self.Run = Run(self)
         self.Guard = Guard(self)
         self.Jump = Jump(self)
+        self.Dash = Dash(self)
         self.Attack = Attack(self)
         self.SpecialAttack = SpecialAttack(self)
 
@@ -42,6 +50,7 @@ class Luffy:
             self.Run: {},
             self.Guard: {},
             self.Jump: {},
+            self.Dash: {},
             self.Attack: {},
             self.SpecialAttack: {},
         })
@@ -53,6 +62,7 @@ class Luffy:
             right = SDLK_d in self.pressed_keys
             guard = SDLK_s in self.pressed_keys
             jump = SDLK_k in self.pressed_keys
+            dash = SDLK_l in self.pressed_keys
             attack = SDLK_j in self.pressed_keys
             special_attack = SDLK_u in self.pressed_keys
         else:
@@ -60,6 +70,7 @@ class Luffy:
             right = SDLK_RIGHT in self.pressed_keys
             guard = SDLK_DOWN in self.pressed_keys
             jump = SDLK_KP_2 in self.pressed_keys
+            dash = SDLK_KP_3 in self.pressed_keys
             attack = SDLK_KP_1 in self.pressed_keys
             special_attack = SDLK_KP_4 in self.pressed_keys
 
@@ -67,6 +78,9 @@ class Luffy:
         if isinstance(self.state_machine.cur_state, Attack):
             return
         if isinstance(self.state_machine.cur_state, SpecialAttack):
+            return
+        # Dash 중이면 다른 입력 무시
+        if isinstance(self.state_machine.cur_state, Dash):
             return
 
         # 점프 중이면 이동만 처리
@@ -82,6 +96,15 @@ class Luffy:
         if not guard and jump and self.jump_count > 0:
             self.state_machine.change_state(self.Jump)
             return
+
+        # 대시 입력
+        if dash:
+            now = get_time()
+            if now - self.last_dash_time >= self.dash_cooldown:  # 쿨타임 체크
+                self.state_machine.change_state(self.Dash)
+                return
+            else:
+                pass  # 쿨타임이라 대시 무시
 
         # 공격 입력
         if not guard:
@@ -140,15 +163,15 @@ class Luffy:
     def handle_event(self, event):
         # 키 입력 기록
         if event.type == SDL_KEYDOWN:
-            if self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s, SDLK_k, SDLK_j, SDLK_u):
+            if self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s, SDLK_k, SDLK_l, SDLK_j, SDLK_u):
                 self.pressed_keys.add(event.key)
-            elif self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN, SDLK_KP_2, SDLK_KP_1, SDLK_KP_4):
+            elif self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN, SDLK_KP_2, SDLK_KP_3, SDLK_KP_1, SDLK_KP_4):
                 self.pressed_keys.add(event.key)
 
         elif event.type == SDL_KEYUP:
-            if self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s, SDLK_k, SDLK_j, SDLK_u):
+            if self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s, SDLK_k, SDLK_l, SDLK_j, SDLK_u):
                 self.pressed_keys.discard(event.key)
-            elif self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN, SDLK_KP_2, SDLK_KP_1, SDLK_KP_4):
+            elif self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN, SDLK_KP_2, SDLK_KP_3, SDLK_KP_1, SDLK_KP_4):
                 self.pressed_keys.discard(event.key)
 
         self.state_machine.handle_state_event(('INPUT', event))
@@ -345,6 +368,54 @@ class Jump:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, 80, 95)
 
 
+# Dash
+dash_time_per_action = 0.3
+dash_action_per_time = 1.0 / dash_time_per_action
+dash_frames_per_action = 2
+dash_frame_per_second = dash_frames_per_action * dash_action_per_time
+dash_frame_data = [
+    [253, 993, 65, 51],
+    [327, 993, 60, 46],
+]
+class Dash:
+    def __init__(self, boy):
+        self.boy = boy
+
+    def enter(self, e=None):
+        self.boy.frame = 0
+        self.boy.dash_start_time = get_time()
+        self.boy.last_dash_time = get_time()  # 마지막 사용 시간 갱신
+
+    def exit(self, e=None):
+        if self.boy.index == 1:
+            self.boy.pressed_keys.discard(SDLK_l)
+        else:
+            self.boy.pressed_keys.discard(SDLK_KP_3)
+        pass
+
+    def do(self):
+        dt = game_framework.frame_time
+
+        # 1) 일정 시간 동안 빠르게 이동
+        self.boy.x += self.boy.face_dir * self.boy.dash_speed * dt
+
+        # 2) 대시 프레임
+        self.boy.frame = (self.boy.frame + dash_frame_per_second * dt) % 2
+
+        # 3) 대시 시간 끝나면 Idle로 복귀
+        if get_time() - self.boy.dash_start_time >= self.boy.dash_duration:
+            self.boy.state_machine.change_state(self.boy.IDLE)
+
+    def draw(self):
+        frame_int = int(self.boy.frame)
+        x, y, w, h = dash_frame_data[frame_int]
+
+        if self.boy.face_dir == 1:
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y-5, 100, 80)
+        else:
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y-5, 100, 80)
+
+
 
 # Attack
 attack_time_per_action = 0.2
@@ -398,8 +469,7 @@ class Attack:
         if self.boy.face_dir == 1:
             self.boy.image.clip_draw(x, y, w, h, self.boy.x+10, self.boy.y-5, 100, 80)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h',
-                                               self.boy.x-10, self.boy.y-5, 100, 80)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x-10, self.boy.y-5, 100, 80)
 
 # Special Attack
 special_attack_time_per_action = 0.8
@@ -438,13 +508,17 @@ class SpecialAttack:
         else:
             self.boy.pressed_keys.discard(SDLK_KP_4)
         pass
-
+        if self.boy.face_dir == 1:
+            self.boy.x += 100
+        else:
+            self.boy.x -= 100
     def do(self):
         dt = game_framework.frame_time
 
         # ★ 공격 중 살짝 앞으로 이동
-        forward_speed = 100       # 필요하면 150~400 사이에서 조절
-        self.boy.x += self.boy.face_dir * forward_speed * dt
+        if self.boy.frame >= 8:
+            forward_speed = 100       # 필요하면 150~400 사이에서 조절
+            self.boy.x += self.boy.face_dir * forward_speed * dt
 
         # 프레임 증가 (1회 재생)
         self.boy.frame += special_attack_frame_per_second * dt
@@ -460,7 +534,13 @@ class SpecialAttack:
         x, y, w, h = special_attack_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, self.boy.x + 10, self.boy.y - 5, 100, 80)
+            if self.boy.frame >= 8:
+                self.boy.image.clip_draw(x, y, w, h, self.boy.x+100, self.boy.y - 5, 200, 80)
+            else:
+                self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y - 5, 200, 80)
 
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x-10, self.boy.y-5, 100, 80)
+            if self.boy.frame >= 8:
+                self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 100, self.boy.y-5, 200, 80)
+            else:
+                self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x , self.boy.y - 5, 200, 80)
