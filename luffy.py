@@ -106,8 +106,7 @@ class Luffy:
 
             # 점프 중 기본 공격 (JumpAttack)
             # 점프 중 기본 공격 (JumpAttack)
-            if attack and not special_attack:
-
+            if attack:
                 # 이미 한 번 사용했으면 무시
                 if self.jump_attack_used:
                     return
@@ -116,6 +115,7 @@ class Luffy:
                 self.jump_attack_used = True
                 self.state_machine.change_state(self.JumpAttack)
                 return
+
 
             # 점프 중 이동 처리 (공격 입력 없으면 이동은 가능)
             self.dir = 0
@@ -531,17 +531,19 @@ class Jump:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, 80, 95)
 
 
-
 # JumpAttack (점프 공격)
-jump_attack_time_per_action = 0.2
+jump_attack_time_per_action = 0.3
 jump_attack_action_per_time = 1.0 / jump_attack_time_per_action
-jump_attack_frames_per_action = 3
+jump_attack_frames_per_action = 6
 jump_attack_frame_per_second = jump_attack_frames_per_action * jump_attack_action_per_time
 
 jump_attack_frame_data = [
-    [455, 648, 50, 50],
-    [516, 648, 64, 48],
-    [593, 648, 47, 49],
+    [22, 654, 37, 43],
+    [73, 654, 53, 43],
+    [134, 586, 48, 112],
+    [195, 615, 44, 100],
+    [254, 651, 51, 46],
+    [318, 646, 32, 51],
 ]
 class JumpAttack:
     # ... (내용 생략)
@@ -550,8 +552,12 @@ class JumpAttack:
 
     def enter(self, e):
         self.boy.frame = 0
+        self.boy.gravity = 0
+        self.boy.jump_velocity = 0
 
     def exit(self, e):
+        self.boy.gravity = 2000
+
         if self.boy.index == 1:
             self.boy.pressed_keys.discard(SDLK_j)
         else:
@@ -584,29 +590,29 @@ class JumpAttack:
         frame_int = int(self.boy.frame)
         x, y, w, h = jump_attack_frame_data[frame_int]
 
-        scale_w, scale_h = 100, 95
+        scale_w, scale_h = 100, 200
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y, scale_w, scale_h)
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y-50, scale_w, scale_h)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, scale_w, scale_h)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y-50, scale_w, scale_h)
 
 
 # JumpDownAttack (점프 아래 공격)
-jump_down_attack_time_per_action = 0.2
+jump_down_attack_time_per_action = 0.5
 jump_down_attack_action_per_time = 1.0 / jump_down_attack_time_per_action
 jump_down_attack_frames_per_action = 3
 jump_down_attack_frame_per_second = jump_down_attack_frames_per_action * jump_down_attack_action_per_time
 
 jump_down_attack_frame_data = [
-    [455, 648, 50, 50],
-    [516, 648, 64, 48],
-    [593, 648, 47, 49],
+    [202, 722, 60, 57],
+    [269, 722, 59, 57],
+    [339, 722, 51, 43],
 ]
 class JumpDownAttack:
     def __init__(self, boy):
         self.boy = boy
-        self.fall_speed = 1500  # 강하 속도
+        self.fall_speed = 600  # 강하 속도
 
     def enter(self, e):
         self.boy.frame = 0
@@ -629,7 +635,7 @@ class JumpDownAttack:
         self.boy.y += self.boy.jump_velocity * dt
 
         # 수평 이동 (Run 상태 속도 적용)
-        self.boy.x += self.boy.dir * run_speed_pps * dt
+        self.boy.x += self.boy.face_dir * run_speed_pps * dt * 3
 
         # 프레임 증가
         self.boy.frame += jump_down_attack_frame_per_second * dt
@@ -645,12 +651,12 @@ class JumpDownAttack:
 
         x, y, w, h = jump_down_attack_frame_data[frame_int]
 
-        scale_w, scale_h = 100, 105
+        scale_w, scale_h = 120, 125
 
         if self.boy.face_dir == 1:
             self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y, scale_w, scale_h)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, -180, 'h', self.boy.x, self.boy.y, scale_w, scale_h)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, scale_w, scale_h)
 
 # Special Attack
 special_attack_time_per_action = 0.8
