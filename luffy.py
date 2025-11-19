@@ -27,6 +27,7 @@ class Luffy:
         self.jump_count = 2
         self.is_jumping = False
         self.base_y = 90
+        self.jump_attack_used = False  # 점프중 공격 한번
 
         # 대시 관련 변수
         self.dash_start_time = 0
@@ -104,7 +105,15 @@ class Luffy:
                 return
 
             # 점프 중 기본 공격 (JumpAttack)
+            # 점프 중 기본 공격 (JumpAttack)
             if attack and not special_attack:
+
+                # 이미 한 번 사용했으면 무시
+                if self.jump_attack_used:
+                    return
+
+                # 첫 공중 공격이면 허용 + 사용 기록
+                self.jump_attack_used = True
                 self.state_machine.change_state(self.JumpAttack)
                 return
 
@@ -118,6 +127,7 @@ class Luffy:
 
             # (이하 지상 점프 시작 로직은 그대로 유지)
         if not guard and jump and self.jump_count > 0:
+            self.jump_attack_used = False
             self.state_machine.change_state(self.Jump)
             return
 
