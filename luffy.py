@@ -16,8 +16,11 @@ class Luffy:
         self.index = index
         self.is_grounded = True
         self.image = load_image('luffy_sprite.png')
+
+        # 충돌 처리
         self.last_x = self.x
         self.last_y = self.y
+        self.block_move = False
 
         # 눌린 키 상태
         self.pressed_keys = set()
@@ -191,7 +194,17 @@ class Luffy:
         self.last_x = self.x
         self.last_y = self.y
 
+        #ㅇ 이 프레임은 충돌 발생 → 이동 멈춤
+        if self.block_move:
+            self.block_move = False  # 다음 프레임부터 다시 움직이게
+            self._clamp_x_position()
+            if not self.is_jumping:
+                self.y = self.base_y
+            return
+
+        # 평소 상태 업데이트
         self.state_machine.update()
+
         self._clamp_x_position()
         if not self.is_jumping:
             self.y = self.base_y
@@ -262,20 +275,32 @@ class Luffy:
             return
 
         if group in ('player1:player2', 'player2:player1'):
-            # 서로 닿았으면 튕겨 나오는 효과
-            knockback = 5  # 밀려나는 거리 (원하면 숫자 조절 가능)
 
-            if self.x < other.x:
-                # self는 왼쪽 → 왼쪽으로 밀려나기
-                self.x -= knockback
-                other.x += knockback
+            half_w = 45
+            min_dist = half_w * 2  # = 90 (중심 거리 기준)
+
+            dx = other.x - self.x
+            distance = abs(dx)
+
+            if distance >= min_dist:
+                return
+
+            overlap = min_dist - distance
+
+            # 부드럽게 밀려나게
+            push = overlap * 0.1 / 2
+
+            self.dir = 0
+            other.dir = 0
+            self.block_move = True
+            other.block_move = True
+
+            if dx > 0:
+                self.x -= push
+                other.x += push
             else:
-                # self는 오른쪽 → 오른쪽으로 밀려나기
-                self.x += knockback
-                other.x -= knockback
-
-            return
-
+                self.x += push
+                other.x -= push
 
 # =========================================================
 # STATE CLASSES
@@ -304,6 +329,7 @@ class Idle:
 
     def enter(self, e=None):
         self.boy.dir = 0
+        self.boy.frame = 0
 
     def exit(self, e=None):
         pass
@@ -348,6 +374,7 @@ class Run:
         self.boy = boy
 
     def enter(self, e=None):
+        self.boy.frame = 0
         pass
 
     def exit(self, e=None):
@@ -430,6 +457,7 @@ class Guard:
 
     def enter(self, e=None):
         self.boy.dir = 0
+        self.boy.frame = 0
         self.state = 'enter'
         self.time = get_time()
 
