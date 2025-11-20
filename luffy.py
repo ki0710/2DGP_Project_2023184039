@@ -16,6 +16,8 @@ class Luffy:
         self.index = index
         self.is_grounded = True
         self.image = load_image('luffy_sprite.png')
+        self.last_x = self.x
+        self.last_y = self.y
 
         # 눌린 키 상태
         self.pressed_keys = set()
@@ -186,6 +188,9 @@ class Luffy:
                 self.dir = 0
 
     def update(self):
+        self.last_x = self.x
+        self.last_y = self.y
+
         self.state_machine.update()
         self._clamp_x_position()
         if not self.is_jumping:
@@ -254,6 +259,21 @@ class Luffy:
             # JumpDownAttack 상태에서 땅에 닿으면 Idle로 복귀
             if isinstance(self.state_machine.cur_state, JumpDownAttack):
                 self.state_machine.change_state(self.IDLE)
+            return
+
+        if group in ('player1:player2', 'player2:player1'):
+            # 서로 닿았으면 튕겨 나오는 효과
+            knockback = 5  # 밀려나는 거리 (원하면 숫자 조절 가능)
+
+            if self.x < other.x:
+                # self는 왼쪽 → 왼쪽으로 밀려나기
+                self.x -= knockback
+                other.x += knockback
+            else:
+                # self는 오른쪽 → 오른쪽으로 밀려나기
+                self.x += knockback
+                other.x -= knockback
+
             return
 
 
