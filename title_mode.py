@@ -70,7 +70,7 @@ def draw():
         logo_exit2.draw(W / 2, H / 2 - 300, 350, 300)
 
     if show_controls:
-        image_controls.draw(1000, 250, 700, 400)
+        image_controls.draw(900, 250, 900, 400)
 
     update_canvas()
     pass
