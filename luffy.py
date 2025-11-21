@@ -48,9 +48,11 @@ class Luffy:
         self.Jump = Jump(self)
         self.Dash = Dash(self)
         self.Attack = Attack(self)
+        self.Attack2 = Attack2(self)
+        self.Attack3 = Attack3(self)
         self.SpecialAttack = SpecialAttack(self)
-        self.JumpAttack = JumpAttack(self)  # <-- JumpAttack 추가
-        self.JumpDownAttack = JumpDownAttack(self)  # <-- JumpDownAttack 추가
+        self.JumpAttack = JumpAttack(self)
+        self.JumpDownAttack = JumpDownAttack(self)
 
         # 상태 머신 초기화
         self.state_machine = StateMachine(self.IDLE, {
@@ -60,6 +62,8 @@ class Luffy:
             self.Jump: {},
             self.Dash: {},
             self.Attack: {},
+            self.Attack2: {},
+            self.Attack3: {},
             self.SpecialAttack: {},
             self.JumpAttack: {},
             self.JumpDownAttack: {},
@@ -74,7 +78,9 @@ class Luffy:
             jump = SDLK_k in self.pressed_keys
             dash = SDLK_l in self.pressed_keys
             attack = SDLK_j in self.pressed_keys
-            special_attack = SDLK_u in self.pressed_keys
+            attack2 = SDLK_u in self.pressed_keys
+            attack3 = SDLK_i in self.pressed_keys
+            special_attack = SDLK_o in self.pressed_keys
         else:
             left = SDLK_LEFT in self.pressed_keys
             right = SDLK_RIGHT in self.pressed_keys
@@ -82,10 +88,14 @@ class Luffy:
             jump = SDLK_KP_2 in self.pressed_keys
             dash = SDLK_KP_3 in self.pressed_keys
             attack = SDLK_KP_1 in self.pressed_keys
-            special_attack = SDLK_KP_4 in self.pressed_keys
+            attack2 = SDLK_KP_4 in self.pressed_keys
+            attack3 = SDLK_KP_5 in self.pressed_keys
+            special_attack = SDLK_KP_6 in self.pressed_keys
 
         # 공격 중에는 상태 변경 금지
         if isinstance(self.state_machine.cur_state, Attack) or \
+                isinstance(self.state_machine.cur_state, Attack2) or \
+                isinstance(self.state_machine.cur_state, Attack3) or \
                 isinstance(self.state_machine.cur_state, SpecialAttack) or \
                 isinstance(self.state_machine.cur_state, JumpAttack) or \
                 isinstance(self.state_machine.cur_state, JumpDownAttack):
@@ -110,7 +120,6 @@ class Luffy:
                 return
 
             # 점프 중 기본 공격 (JumpAttack)
-            # 점프 중 기본 공격 (JumpAttack)
             if attack:
                 # 이미 한 번 사용했으면 무시
                 if self.jump_attack_used:
@@ -121,7 +130,9 @@ class Luffy:
                 self.state_machine.change_state(self.JumpAttack)
                 return
 
-
+            if special_attack:
+                self.state_machine.change_state(self.SpecialAttack)
+                return
             # 점프 중 이동 처리 (공격 입력 없으면 이동은 가능)
             self.dir = 0
             if left and not right:
@@ -151,10 +162,13 @@ class Luffy:
             if attack:
                 self.state_machine.change_state(self.Attack)
                 return
-
-        # 스페셜 공격 입력 (지상)
-        if not guard:
-            if special_attack:
+            elif attack2:
+                self.state_machine.change_state(self.Attack2)
+                return
+            elif attack3:
+                self.state_machine.change_state(self.Attack3)
+                return
+            elif special_attack:
                 self.state_machine.change_state(self.SpecialAttack)
                 return
 
@@ -216,17 +230,15 @@ class Luffy:
     def handle_event(self, event):
         # 키 입력 기록
         if event.type == SDL_KEYDOWN:
-            if self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s, SDLK_k, SDLK_l, SDLK_j, SDLK_u):
+            if self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s, SDLK_k, SDLK_l, SDLK_j, SDLK_u, SDLK_i, SDLK_o):
                 self.pressed_keys.add(event.key)
-            elif self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN, SDLK_KP_2, SDLK_KP_3, SDLK_KP_1,
-                                                   SDLK_KP_4):
+            elif self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN, SDLK_KP_2, SDLK_KP_3, SDLK_KP_1,SDLK_KP_4, SDLK_KP_5, SDLK_KP_6):
                 self.pressed_keys.add(event.key)
 
         elif event.type == SDL_KEYUP:
-            if self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s, SDLK_k, SDLK_l, SDLK_j, SDLK_u):
+            if self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s, SDLK_k, SDLK_l, SDLK_j, SDLK_u, SDLK_i, SDLK_o):
                 self.pressed_keys.discard(event.key)
-            elif self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN, SDLK_KP_2, SDLK_KP_3, SDLK_KP_1,
-                                                   SDLK_KP_4):
+            elif self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN, SDLK_KP_2, SDLK_KP_3, SDLK_KP_1,SDLK_KP_4, SDLK_KP_5, SDLK_KP_6):
                 self.pressed_keys.discard(event.key)
 
         self.state_machine.handle_state_event(('INPUT', event))
@@ -530,6 +542,113 @@ class Attack:
         else:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 10, self.boy.y - 5, 100, 80)
 
+# UPAttack (지상 공격)
+Attack2_time_per_action = 0.8
+Attack2_action_per_time = 1.0 / Attack2_time_per_action
+Attack2_frames_per_action = 8
+Attack2_frame_per_second = Attack2_frames_per_action * Attack2_action_per_time
+Attack2_frame_data = [
+    [19, 243, 45, 42],
+    [98, 243, 46, 49],
+    [167, 243, 57, 47],
+    [251, 243, 60, 64],
+    [349, 243, 101, 102],
+    [483, 243, 85, 95],
+    [597, 243, 43, 51],
+    [658, 243, 32, 53],
+]
+class Attack2:
+    # ... (내용 생략)
+    def __init__(self, boy):
+        self.boy = boy
+
+    def enter(self, e):
+        self.boy.frame = 0
+        self.boy.dir = 0
+
+    def exit(self, e):
+        if self.boy.index == 1:
+            self.boy.pressed_keys.discard(SDLK_u)
+        else:
+            self.boy.pressed_keys.discard(SDLK_KP_4)
+        pass
+
+    def do(self):
+        dt = game_framework.frame_time
+
+        forward_speed = 100
+        self.boy.x += self.boy.face_dir * forward_speed * dt
+
+        self.boy.frame += Attack2_frame_per_second * dt
+
+        if self.boy.frame >= 8:
+            self.boy.frame = 0
+            self.boy.state_machine.change_state(self.boy.IDLE)
+            return
+
+    def draw(self):
+        frame_int = int(self.boy.frame)
+        x, y, w, h = Attack2_frame_data[frame_int]
+
+        if self.boy.face_dir == 1:
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x + 10, self.boy.y - 5, 100, 80)
+        else:
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 10, self.boy.y - 5, 100, 80)
+
+
+# DownAttack (지상 공격)
+Attack3_time_per_action = 0.8
+Attack3_action_per_time = 1.0 / Attack3_time_per_action
+Attack3_frames_per_action = 7
+Attack3_frame_per_second = Attack3_frames_per_action * Attack3_action_per_time
+Attack3_frame_data = [
+    [22, 173, 93, 50],
+    [132, 173, 82, 50],
+    [234, 173, 97, 48],
+    [347, 173, 93, 48],
+    [458, 173, 93, 50],
+    [576, 173, 51, 50],
+    [640, 173, 32, 50],
+]
+class Attack3:
+    # ... (내용 생략)
+    def __init__(self, boy):
+        self.boy = boy
+
+    def enter(self, e):
+        self.boy.frame = 0
+        self.boy.dir = 0
+
+    def exit(self, e):
+        if self.boy.index == 1:
+            self.boy.pressed_keys.discard(SDLK_i)
+        else:
+            self.boy.pressed_keys.discard(SDLK_KP_5)
+        pass
+
+    def do(self):
+        dt = game_framework.frame_time
+
+        forward_speed = 100
+        self.boy.x += self.boy.face_dir * forward_speed * dt
+
+        self.boy.frame += Attack3_frame_per_second * dt
+
+        if self.boy.frame >= 7:
+            self.boy.frame = 0
+            self.boy.state_machine.change_state(self.boy.IDLE)
+            return
+
+    def draw(self):
+        frame_int = int(self.boy.frame)
+        x, y, w, h = Attack3_frame_data[frame_int]
+
+        if self.boy.face_dir == 1:
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x + 10, self.boy.y - 5, 100, 80)
+        else:
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 10, self.boy.y - 5, 100, 80)
+
+
 
 # Jump
 jump_frame_data = [
@@ -738,9 +857,9 @@ class SpecialAttack:
 
     def exit(self, e):
         if self.boy.index == 1:
-            self.boy.pressed_keys.discard(SDLK_u)
+            self.boy.pressed_keys.discard(SDLK_o)
         else:
-            self.boy.pressed_keys.discard(SDLK_KP_4)
+            self.boy.pressed_keys.discard(SDLK_KP_6)
         pass
         if self.boy.face_dir == 1:
             self.boy.x += 100
@@ -758,7 +877,11 @@ class SpecialAttack:
 
         if self.boy.frame >= 13:
             self.boy.frame = 0
-            self.boy.state_machine.change_state(self.boy.IDLE)
+            if self.boy.is_jumping:
+                self.boy.state_machine.change_state(self.boy.Jump)
+                self.boy.jump_velocity = 0
+            else:
+                self.boy.state_machine.change_state(self.boy.IDLE)
             return
 
     def draw(self):
