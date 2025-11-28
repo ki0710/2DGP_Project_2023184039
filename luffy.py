@@ -18,9 +18,7 @@ class Luffy:
         self.image = load_image('luffy_sprite.png')
 
         # 충돌 처리
-        self.last_x = self.x
-        self.last_y = self.y
-        self.block_move = False
+        self.pushbox = (-20, -40, 40, 80)
 
         # 눌린 키 상태
         self.pressed_keys = set()
@@ -205,17 +203,6 @@ class Luffy:
                 self.dir = 0
 
     def update(self):
-        self.last_x = self.x
-        self.last_y = self.y
-
-        #ㅇ 이 프레임은 충돌 발생 → 이동 멈춤
-        if self.block_move:
-            self.block_move = False  # 다음 프레임부터 다시 움직이게
-            self._clamp_x_position()
-            if not self.is_jumping:
-                self.y = self.base_y
-            return
-
         # 평소 상태 업데이트
         self.state_machine.update()
 
@@ -264,6 +251,40 @@ class Luffy:
     def _clamp_x_position(self):
         self.x = max(30, min(1370, self.x))
 
+    def get_pushbox_world(self):
+        ox, oy, w, h = self.pushbox
+        x1 = self.x + ox
+        y1 = self.y + oy
+        return (x1, y1, x1 + w, y1 + h)
+
+    @staticmethod
+    def box_intersect(a, b):
+        ax1, ay1, ax2, ay2 = a
+        bx1, by1, bx2, by2 = b
+        return not (ax2 < bx1 or bx2 < ax1 or ay2 < by1 or by2 < ay1)
+
+    def resolve_pushbox(self, other):
+        A = self.get_pushbox_world()
+        B = other.get_pushbox_world()
+
+        if not self.box_intersect(A, B):
+            return
+
+        # 박스 중심 좌표
+        ax = (A[0] + A[2]) / 2
+        bx = (B[0] + B[2]) / 2
+
+        # 겹치는 순간의 x축 오버랩 구하기
+        overlap = min(A[2] - B[0], B[2] - A[0])
+
+        # 두 캐릭터가 겹친 방향에 따라 밀기
+        if ax < bx:
+            self.x -= overlap / 2
+            other.x += overlap / 2
+        else:
+            self.x += overlap / 2
+            other.x -= overlap / 2
+
     def get_bb(self):
         return self.x - 20, self.y - 40, self.x + 20, self.y + 40
 
@@ -287,32 +308,7 @@ class Luffy:
             return
 
         if group in ('player1:player2', 'player2:player1'):
-
-            half_w = 45
-            min_dist = half_w * 2  # = 90 (중심 거리 기준)
-
-            dx = other.x - self.x
-            distance = abs(dx)
-
-            if distance >= min_dist:
-                return
-
-            overlap = min_dist - distance
-
-            # 부드럽게 밀려나게
-            push = overlap * 0.1 / 2
-
-            self.dir = 0
-            other.dir = 0
-            self.block_move = True
-            other.block_move = True
-
-            if dx > 0:
-                self.x -= push
-                other.x += push
-            else:
-                self.x += push
-                other.x -= push
+            self.resolve_pushbox(other)
 
 # =========================================================
 # STATE CLASSES
@@ -862,9 +858,9 @@ class SpecialAttack:
             self.boy.pressed_keys.discard(SDLK_KP_6)
         pass
         if self.boy.face_dir == 1:
-            self.boy.x += 100
+            self.boy.x += 50
         else:
-            self.boy.x -= 100
+            self.boy.x -= 50
 
     def do(self):
         dt = game_framework.frame_time
