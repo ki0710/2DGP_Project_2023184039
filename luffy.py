@@ -17,8 +17,16 @@ class Luffy:
         self.is_grounded = True
         self.image = load_image('luffy_sprite.png')
 
-        # 충돌 처리
+        # --------- HP / 박스 시스템 관련 ----------
+        self.hp = 100  # 체력
+
+        # Pushbox (캐릭터 밀기용 박스 - 화면 기준이 아니라 캐릭터 중심 기준 offset)
         self.pushbox = (-20, -40, 40, 80)
+
+        # Hurtbox / Hitbox (로컬 좌표 기준)
+        self.default_hurtbox = (-15, -40, 30, 80)  # 몸통 피격 판정
+        self.hurtboxes = []  # 매 프레임 갱신
+        self.hitboxes = []   # 공격 프레임에만 생성
 
         # 눌린 키 상태
         self.pressed_keys = set()
@@ -67,6 +75,9 @@ class Luffy:
             self.JumpDownAttack: {},
         })
 
+    # ----------------------------------------------------
+    # 입력 처리 / 상태 전이
+    # ----------------------------------------------------
     def _update_state(self):
         # 입력 감지
         if self.index == 1:
@@ -104,12 +115,9 @@ class Luffy:
 
         # 점프 중일 때 상태 전이 (점프 공격 우선 처리)
         if self.is_jumping:
-            # --- [더블 점프 로직 추가] ---
-            # 이미 공중에 있고, 점프 키가 눌려 있으며, 남은 점프 횟수가 0보다 클 때
+            # 더블 점프
             if jump and self.jump_count > 0:
-                # 상태 전환이 아니라 직접 더블 점프 물리 적용
                 if self.do_double_jump():
-                    # 성공적으로 더블점프 처리됨 -> 바로 리턴 (더 이상 상태 전환 안 함)
                     return
 
             # 점프 중 아래 + 공격 (JumpDownAttack)
@@ -119,11 +127,8 @@ class Luffy:
 
             # 점프 중 기본 공격 (JumpAttack)
             if attack:
-                # 이미 한 번 사용했으면 무시
                 if self.jump_attack_used:
                     return
-
-                # 첫 공중 공격이면 허용 + 사용 기록
                 self.jump_attack_used = True
                 self.state_machine.change_state(self.JumpAttack)
                 return
@@ -131,7 +136,8 @@ class Luffy:
             if special_attack:
                 self.state_machine.change_state(self.SpecialAttack)
                 return
-            # 점프 중 이동 처리 (공격 입력 없으면 이동은 가능)
+
+            # 점프 중 이동 처리
             self.dir = 0
             if left and not right:
                 self.dir = self.face_dir = -1
@@ -139,7 +145,7 @@ class Luffy:
                 self.dir = self.face_dir = 1
             return  # 점프 중이면 지상 상태 로직은 무시
 
-            # (이하 지상 점프 시작 로직은 그대로 유지)
+        # 지상에서 점프 시작
         if not guard and jump and self.jump_count > 0:
             self.jump_attack_used = False
             self.state_machine.change_state(self.Jump)
@@ -152,8 +158,6 @@ class Luffy:
                 if now - self.last_dash_time >= self.dash_cooldown:
                     self.state_machine.change_state(self.Dash)
                     return
-                else:
-                    pass
 
         # 공격 입력 (지상)
         if not guard:
@@ -202,17 +206,40 @@ class Luffy:
                 self.state_machine.change_state(self.IDLE)
                 self.dir = 0
 
+    # ----------------------------------------------------
+    # 메인 업데이트
+    # ----------------------------------------------------
     def update(self):
-        # 평소 상태 업데이트
+        # 매 프레임 기본 hurtbox 설정
+        self.hurtboxes = [self.default_hurtbox]
+        # hitbox는 기본적으로 비워두고, 공격 상태에서만 채움
+        self.hitboxes = []
+
+        # 상태 머신 업데이트
         self.state_machine.update()
 
+        # 위치 보정
         self._clamp_x_position()
         if not self.is_jumping:
             self.y = self.base_y
 
+
     def draw(self):
         self.state_machine.draw()
+
+        # Pushbox
+        if self.pushbox is not None:
+            draw_rectangle(*self.get_pushbox_world())
+        # Hurtbox
+        for hb in self.hurtboxes:
+            draw_rectangle(*self.get_world_box(hb, use_face_dir=False))
+        # Hitbox
+        for hb in self.hitboxes:
+            draw_rectangle(*self.get_world_box(hb, use_face_dir=True))
+
+        # get_bb
         draw_rectangle(*self.get_bb())
+
 
     def handle_event(self, event):
         # 키 입력 기록
@@ -231,29 +258,43 @@ class Luffy:
         self.state_machine.handle_state_event(('INPUT', event))
         self._update_state()
 
+    # ----------------------------------------------------
+    # 점프 관련
+    # ----------------------------------------------------
     def do_double_jump(self):
-        # 더블 점프 시도 (외부에서 직접 호출)
         if self.jump_count <= 0:
             return False
-        # 소모
         self.jump_count -= 1
-        # 점프 물리값 설정
         self.is_jumping = True
         self.jump_velocity = self.jump_speed
         self.frame = 0
-        # 버그 방지: 점프키 즉시 소비
         if self.index == 1:
             self.pressed_keys.discard(SDLK_k)
         else:
             self.pressed_keys.discard(SDLK_KP_2)
         return True
 
+    # ----------------------------------------------------
+    # 유틸 함수들
+    # ----------------------------------------------------
     def _clamp_x_position(self):
         self.x = max(30, min(1370, self.x))
 
     def get_pushbox_world(self):
         ox, oy, w, h = self.pushbox
         x1 = self.x + ox
+        y1 = self.y + oy
+        return (x1, y1, x1 + w, y1 + h)
+
+    def get_world_box(self, box, use_face_dir=True):
+        ox, oy, w, h = box
+
+        if use_face_dir and self.face_dir == -1:
+            # 왼쪽 보고 있을 때는 좌우 반전
+            x1 = self.x - ox - w
+        else:
+            x1 = self.x + ox
+
         y1 = self.y + oy
         return (x1, y1, x1 + w, y1 + h)
 
@@ -289,9 +330,33 @@ class Luffy:
             other.x -= overlap / 2
 
     def get_bb(self):
+        # 기존 AABB (안 쓰더라도 game_world.collide용으로 유지)
         return self.x - 20, self.y - 40, self.x + 20, self.y + 40
 
+    # ----------------------------------------------------
+    # 데미지 처리
+    # ----------------------------------------------------
+    def apply_hit(self, attacker, damage=10):
+        # HP 감소
+        self.hp -= damage
+        print(f'Player {self.index} HP: {self.hp}')
+
+        # 간단한 넉백
+        if attacker.face_dir == 1:
+            self.x += 20
+        else:
+            self.x -= 20
+
+        # 죽음 처리 간단 예시
+        if self.hp <= 0:
+            self.hp = 0
+            print(f'Player {self.index} KO!')
+
+    # ----------------------------------------------------
+    # 충돌 처리 (Floor / Pushbox / Hitbox vs Hurtbox)
+    # ----------------------------------------------------
     def handle_collision(self, group, other):
+        # 바닥 충돌
         if group in ('player1:floor', 'player2:floor'):
             self.is_grounded = True
             self.y = self.base_y
@@ -310,8 +375,22 @@ class Luffy:
                 self.state_machine.change_state(self.IDLE)
             return
 
+        # 플레이어끼리 충돌
         if group in ('player1:player2', 'player2:player1'):
+            # 1) Pushbox로 서로 밀기
             self.resolve_pushbox(other)
+
+            # 2) Hitbox vs Hurtbox 판정 (self가 공격자)
+            # 공격 중이 아닐 때는 self.hitboxes가 빈 리스트라서 자연스럽게 무시됨
+            if len(self.hitboxes) > 0 and len(other.hurtboxes) > 0:
+                for hb in self.hitboxes:
+                    hb_world = self.get_world_box(hb, use_face_dir=True)
+                    for hurt in other.hurtboxes:
+                        hurt_world = other.get_world_box(hurt, use_face_dir=False)
+                        if self.box_intersect(hb_world, hurt_world):
+                            other.apply_hit(self, damage=10)
+                            return  # 한 번 맞으면 이 충돌에서 더 이상 처리 안 함
+
 
 # =========================================================
 # STATE CLASSES
@@ -334,7 +413,6 @@ idle_frame_data = [
 
 
 class Idle:
-    # ... (내용 생략)
     def __init__(self, boy):
         self.boy = boy
 
@@ -379,14 +457,14 @@ run_frame_data = [
     [356, 1055, 46, 52],
     [407, 1055, 41, 50]
 ]
+
+
 class Run:
-    # ... (내용 생략)
     def __init__(self, boy):
         self.boy = boy
 
     def enter(self, e=None):
         self.boy.frame = 0
-        pass
 
     def exit(self, e=None):
         pass
@@ -416,7 +494,6 @@ dash_frame_data = [
 
 
 class Dash:
-    # ... (내용 생략)
     def __init__(self, boy):
         self.boy = boy
 
@@ -424,7 +501,7 @@ class Dash:
         self.boy.frame = 0
         self.boy.dash_start_time = get_time()
         self.boy.last_dash_time = get_time()
-        # 대쉬 중 pushbox 제거
+        # 대쉬 중 pushbox 제거 (서로 통과)
         self.boy.pushbox = None
 
     def exit(self, e=None):
@@ -435,13 +512,11 @@ class Dash:
             self.boy.pressed_keys.discard(SDLK_l)
         else:
             self.boy.pressed_keys.discard(SDLK_KP_3)
-        pass
 
     def do(self):
         dt = game_framework.frame_time
 
         self.boy.x += self.boy.face_dir * self.boy.dash_speed * dt
-
         self.boy.frame = (self.boy.frame + dash_frame_per_second * dt) % 2
 
         if get_time() - self.boy.dash_start_time >= self.boy.dash_duration:
@@ -457,15 +532,15 @@ class Dash:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y - 5, 100, 80)
 
 
-
 # Guard
 guard_frame_data = [
     [15, 990, 41, 50],
     [64, 990, 46, 43],
     [114, 990, 46, 50],
 ]
+
+
 class Guard:
-    # ... (내용 생략)
     def __init__(self, boy):
         self.boy = boy
         self.state = 'enter'
@@ -497,7 +572,7 @@ class Guard:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y - 7, 90, 90)
 
 
-# Attack (지상 공격)
+# Attack (지상 기본 공격)
 attack_time_per_action = 0.2
 attack_action_per_time = 1.0 / attack_time_per_action
 attack_frames_per_action = 3
@@ -508,21 +583,29 @@ attack_frame_data = [
     [516, 648, 64, 48],
     [593, 648, 47, 49],
 ]
+
+# Attack용 히트박스 데이터 (로컬 좌표 기준)
+# (offset_x, offset_y, width, height)
+attack_hitbox_data = [
+    [],                          # frame 0 (시동)
+    [(20, -10, 40, 20)],         # frame 1 (실제 히트)
+    [(25, -10, 40, 20)],         # frame 2 (막타)
+]
+
+
 class Attack:
-    # ... (내용 생략)
     def __init__(self, boy):
         self.boy = boy
 
     def enter(self, e):
         self.boy.frame = 0
-        self.boy.dir = 0
+        self.boy.dir = 0  # 공격 중에는 이동 X
 
     def exit(self, e):
         if self.boy.index == 1:
             self.boy.pressed_keys.discard(SDLK_j)
         else:
             self.boy.pressed_keys.discard(SDLK_KP_1)
-        pass
 
     def do(self):
         dt = game_framework.frame_time
@@ -532,6 +615,13 @@ class Attack:
 
         self.boy.frame += attack_frame_per_second * dt
 
+        # 히트박스 설정
+        frame_int = int(self.boy.frame)
+        self.boy.hitboxes = []
+        if frame_int < len(attack_hitbox_data):
+            for hb in attack_hitbox_data[frame_int]:
+                self.boy.hitboxes.append(hb)
+
         if self.boy.frame >= 3:
             self.boy.frame = 0
             self.boy.state_machine.change_state(self.boy.IDLE)
@@ -539,6 +629,8 @@ class Attack:
 
     def draw(self):
         frame_int = int(self.boy.frame)
+        if frame_int >= 3:
+            frame_int = 2
         x, y, w, h = attack_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
@@ -546,7 +638,8 @@ class Attack:
         else:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 10, self.boy.y - 5, 100, 80)
 
-# UPAttack (지상 공격)
+
+# Attack2 (위 공격)
 Attack2_time_per_action = 0.8
 Attack2_action_per_time = 1.0 / Attack2_time_per_action
 Attack2_frames_per_action = 8
@@ -561,8 +654,9 @@ Attack2_frame_data = [
     [597, 243, 43, 51],
     [658, 243, 32, 53],
 ]
+
+
 class Attack2:
-    # ... (내용 생략)
     def __init__(self, boy):
         self.boy = boy
 
@@ -575,7 +669,6 @@ class Attack2:
             self.boy.pressed_keys.discard(SDLK_u)
         else:
             self.boy.pressed_keys.discard(SDLK_KP_4)
-        pass
 
     def do(self):
         dt = game_framework.frame_time
@@ -585,6 +678,9 @@ class Attack2:
 
         self.boy.frame += Attack2_frame_per_second * dt
 
+        # 여기도 나중에 따로 hitbox 데이터 넣을 수 있음
+        # self.boy.hitboxes = [...]
+
         if self.boy.frame >= 8:
             self.boy.frame = 0
             self.boy.state_machine.change_state(self.boy.IDLE)
@@ -592,6 +688,8 @@ class Attack2:
 
     def draw(self):
         frame_int = int(self.boy.frame)
+        if frame_int >= 8:
+            frame_int = 7
         x, y, w, h = Attack2_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
@@ -600,7 +698,7 @@ class Attack2:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 10, self.boy.y - 5, 100, 80)
 
 
-# DownAttack (지상 공격)
+# Attack3 (아래 공격)
 Attack3_time_per_action = 0.8
 Attack3_action_per_time = 1.0 / Attack3_time_per_action
 Attack3_frames_per_action = 7
@@ -614,8 +712,9 @@ Attack3_frame_data = [
     [576, 173, 51, 50],
     [640, 173, 32, 50],
 ]
+
+
 class Attack3:
-    # ... (내용 생략)
     def __init__(self, boy):
         self.boy = boy
 
@@ -628,7 +727,6 @@ class Attack3:
             self.boy.pressed_keys.discard(SDLK_i)
         else:
             self.boy.pressed_keys.discard(SDLK_KP_5)
-        pass
 
     def do(self):
         dt = game_framework.frame_time
@@ -638,6 +736,8 @@ class Attack3:
 
         self.boy.frame += Attack3_frame_per_second * dt
 
+        # 나중에 hitbox 넣을 수 있음
+
         if self.boy.frame >= 7:
             self.boy.frame = 0
             self.boy.state_machine.change_state(self.boy.IDLE)
@@ -645,6 +745,8 @@ class Attack3:
 
     def draw(self):
         frame_int = int(self.boy.frame)
+        if frame_int >= 7:
+            frame_int = 6
         x, y, w, h = Attack3_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
@@ -653,14 +755,14 @@ class Attack3:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 10, self.boy.y - 5, 100, 80)
 
 
-
 # Jump
 jump_frame_data = [
     [70, 805, 33, 51],
     [251, 805, 36, 52],
 ]
+
+
 class Jump:
-    # ... (내용 생략)
     def __init__(self, boy):
         self.boy = boy
 
@@ -716,8 +818,9 @@ jump_attack_frame_data = [
     [254, 651, 51, 46],
     [318, 646, 32, 51],
 ]
+
+
 class JumpAttack:
-    # ... (내용 생략)
     def __init__(self, boy):
         self.boy = boy
 
@@ -733,22 +836,18 @@ class JumpAttack:
             self.boy.pressed_keys.discard(SDLK_j)
         else:
             self.boy.pressed_keys.discard(SDLK_KP_1)
-        pass
 
     def do(self):
         dt = game_framework.frame_time
 
-        # 수직 운동 (점프 로직 유지)
         self.boy.y += self.boy.jump_velocity * dt
         self.boy.jump_velocity -= self.boy.gravity * dt
-
-        # 수평 이동 (Run 상태 속도 적용)
         self.boy.x += self.boy.dir * run_speed_pps * dt
 
-        # 프레임 증가 (1회 재생)
         self.boy.frame += jump_attack_frame_per_second * dt
 
-        # 애니메이션 끝나면 점프 상태(Jump)로 복귀
+        # 여기도 나중에 점프공격용 hitbox 넣을 수 있음
+
         if self.boy.frame >= jump_attack_frames_per_action:
             self.boy.frame = 0
             if self.boy.is_jumping:
@@ -759,14 +858,16 @@ class JumpAttack:
 
     def draw(self):
         frame_int = int(self.boy.frame)
+        if frame_int >= jump_attack_frames_per_action:
+            frame_int = jump_attack_frames_per_action - 1
         x, y, w, h = jump_attack_frame_data[frame_int]
 
         scale_w, scale_h = 100, 200
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y-50, scale_w, scale_h)
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y - 50, scale_w, scale_h)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y-50, scale_w, scale_h)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y - 50, scale_w, scale_h)
 
 
 # JumpDownAttack (점프 아래 공격)
@@ -780,6 +881,8 @@ jump_down_attack_frame_data = [
     [269, 722, 59, 57],
     [339, 722, 51, 43],
 ]
+
+
 class JumpDownAttack:
     def __init__(self, boy):
         self.boy = boy
@@ -790,28 +893,21 @@ class JumpDownAttack:
         self.boy.jump_velocity = -self.fall_speed
 
     def exit(self, e):
-        # 공격키와 아래키를 명시적으로 해제합니다.
         if self.boy.index == 1:
             self.boy.pressed_keys.discard(SDLK_j)
             self.boy.pressed_keys.discard(SDLK_s)
         else:
             self.boy.pressed_keys.discard(SDLK_KP_1)
             self.boy.pressed_keys.discard(SDLK_DOWN)
-        pass
 
     def do(self):
         dt = game_framework.frame_time
 
-        # 수직 운동 (설정된 빠른 속도로 하강)
         self.boy.y += self.boy.jump_velocity * dt
-
-        # 수평 이동 (Run 상태 속도 적용)
         self.boy.x += self.boy.face_dir * run_speed_pps * dt * 3
 
-        # 프레임 증가
         self.boy.frame += jump_down_attack_frame_per_second * dt
 
-        # 애니메이션이 끝나면 마지막 프레임 유지
         if self.boy.frame >= jump_down_attack_frames_per_action:
             self.boy.frame = jump_down_attack_frames_per_action - 1
 
@@ -828,6 +924,7 @@ class JumpDownAttack:
             self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y, scale_w, scale_h)
         else:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, scale_w, scale_h)
+
 
 # Special Attack
 special_attack_time_per_action = 0.8
@@ -850,8 +947,9 @@ special_attack_frame_data = [
     [725, 21, 62, 50],
     [803, 21, 37, 47],
 ]
+
+
 class SpecialAttack:
-    # ... (내용 생략)
     def __init__(self, boy):
         self.boy = boy
 
@@ -864,7 +962,7 @@ class SpecialAttack:
             self.boy.pressed_keys.discard(SDLK_o)
         else:
             self.boy.pressed_keys.discard(SDLK_KP_6)
-        pass
+
         if self.boy.face_dir == 1:
             self.boy.x += 50
         else:
@@ -879,6 +977,8 @@ class SpecialAttack:
 
         self.boy.frame += special_attack_frame_per_second * dt
 
+        # 여기도 나중에 특수기 hitbox 넣을 수 있음
+
         if self.boy.frame >= 13:
             self.boy.frame = 0
             if self.boy.is_jumping:
@@ -890,6 +990,8 @@ class SpecialAttack:
 
     def draw(self):
         frame_int = int(self.boy.frame)
+        if frame_int >= 13:
+            frame_int = 12
         x, y, w, h = special_attack_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
@@ -897,7 +999,6 @@ class SpecialAttack:
                 self.boy.image.clip_draw(x, y, w, h, self.boy.x + 100, self.boy.y - 5, 200, 80)
             else:
                 self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y - 5, 200, 80)
-
         else:
             if self.boy.frame >= 8:
                 self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 100, self.boy.y - 5, 200, 80)
