@@ -264,6 +264,9 @@ class Luffy:
         return not (ax2 < bx1 or bx2 < ax1 or ay2 < by1 or by2 < ay1)
 
     def resolve_pushbox(self, other):
+        if self.pushbox is None or other.pushbox is None:
+            return
+
         A = self.get_pushbox_world()
         B = other.get_pushbox_world()
 
@@ -421,8 +424,13 @@ class Dash:
         self.boy.frame = 0
         self.boy.dash_start_time = get_time()
         self.boy.last_dash_time = get_time()
+        # 대쉬 중 pushbox 제거
+        self.boy.pushbox = None
 
     def exit(self, e=None):
+        # pushbox 원래 값 복구
+        self.boy.pushbox = (-20, -40, 40, 80)
+
         if self.boy.index == 1:
             self.boy.pressed_keys.discard(SDLK_l)
         else:
