@@ -1,8 +1,8 @@
 from pico2d import *
 from sdl2 import *
 import game_framework
+import play_mode
 from state_machine import StateMachine
-
 
 # =========================================================
 # LUFFY 클래스
@@ -52,6 +52,11 @@ class Luffy:
         self.dash_speed = 1000  # 대시 속도
         self.last_dash_time = -999  # 마지막 대시 사용 시각
         self.dash_cooldown = 0.6  # 쿨타임
+
+        # 게임 종료
+        game_over = False
+        winner = None
+        end_time = 0
 
         # 상태 객체 생성
         self.IDLE = Idle(self)
@@ -412,7 +417,9 @@ class Luffy:
 
         if self.hp <= 0:
             self.hp = 0
-            print(f"Player {self.index} KO!")
+            play_mode.game_over = True
+            play_mode.winner = 1 if attacker.index == 1 else 2
+            play_mode.end_time = get_time()
             # 넉다운 넉백
             power_x = 350
             power_y = 400
@@ -424,6 +431,7 @@ class Luffy:
             self.is_jumping = True
 
             self.state_machine.change_state(self.Knockdown)
+            print(f"Player {self.index} KO!")
 
 
     # ----------------------------------------------------
