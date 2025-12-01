@@ -61,6 +61,8 @@ class Luffy:
         self.SpecialAttack = SpecialAttack(self)
         self.JumpAttack = JumpAttack(self)
         self.JumpDownAttack = JumpDownAttack(self)
+        self.Knockdown = Knockdown(self)
+        self.Standup = Standup(self)
 
         # 상태 머신 초기화
         self.state_machine = StateMachine(self.IDLE, {
@@ -75,6 +77,8 @@ class Luffy:
             self.SpecialAttack: {},
             self.JumpAttack: {},
             self.JumpDownAttack: {},
+            self.Knockdown: {},
+            self.Standup: {},
         })
 
     # ----------------------------------------------------
@@ -113,6 +117,10 @@ class Luffy:
             return
         # Dash 중이면 다른 입력 무시
         if isinstance(self.state_machine.cur_state, Dash):
+            return
+        # 다운/기상 중 입력 무시
+        if isinstance(self.state_machine.cur_state, Knockdown) or \
+                isinstance(self.state_machine.cur_state, Standup):
             return
 
         # 점프 중일 때 상태 전이 (점프 공격 우선 처리)
@@ -356,6 +364,8 @@ class Luffy:
             self.x += 20
         else:
             self.x -= 20
+
+        self.state_machine.change_state(self.Knockdown)
 
         # 죽음 처리 간단 예시
         if self.hp <= 0:
@@ -958,8 +968,6 @@ special_attack_frame_data = [
     [725, 21, 62, 50],
     [803, 21, 37, 47],
 ]
-
-
 class SpecialAttack:
     def __init__(self, boy):
         self.boy = boy
@@ -1015,3 +1023,100 @@ class SpecialAttack:
                 self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 100, self.boy.y - 5, 200, 80)
             else:
                 self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y - 5, 200, 80)
+
+
+
+# =========================================================
+# Knockdown (다운 상태)
+# =========================================================
+
+knockdown_frame_data = [
+    [455, 648, 50, 50],
+    [516, 648, 64, 48],
+    [593, 648, 47, 49],
+]
+
+class Knockdown:
+    def __init__(self, boy):
+        self.boy = boy
+        self.timer = 0
+        self.down_time = 1.5  # 바닥에 누워 있는 시간
+
+    def enter(self, e=None):
+        self.boy.frame = 0
+        self.boy.dir = 0
+        self.timer = 0
+        self.boy.is_jumping = False
+        self.boy.jump_velocity = 0
+        self.boy.is_grounded = True
+
+        # 다운되면 pushbox 제거 → 관통 가능
+        self.boy.pushbox = None
+
+    def exit(self, e=None):
+        # pushbox 복구
+        self.boy.pushbox = (-20, -40, 40, 80)
+        pass
+
+    def do(self):
+        dt = game_framework.frame_time
+
+        self.timer += dt
+        if self.timer >= self.down_time:
+            self.boy.state_machine.change_state(self.boy.Standup)
+
+    def draw(self):
+        frame_int = int(self.boy.frame)
+        if frame_int >= 3:
+            frame_int = 2
+        x, y, w, h = standup_frame_data[frame_int]
+
+        if self.boy.face_dir == 1:
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x + 10, self.boy.y - 5, 100, 80)
+        else:
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 10, self.boy.y - 5, 100, 80)
+
+
+# =========================================================
+# Standup (기상 상태)
+# =========================================================
+standup_frame_data = [
+    [455, 648, 50, 50],
+    [516, 648, 64, 48],
+    [593, 648, 47, 49],
+]
+
+class Standup:
+    def __init__(self, boy):
+        self.boy = boy
+        self.timer = 0
+        self.duration = 0.7  # 기상 시간
+
+    def enter(self, e=None):
+        self.boy.frame = 0
+        self.timer = 0
+
+    def exit(self, e=None):
+        pass
+
+    def do(self):
+        dt = game_framework.frame_time
+        self.timer += dt
+
+        # 기상 애니메이션 끝나면 Idle 로
+        if self.timer >= self.duration:
+            self.boy.state_machine.change_state(self.boy.IDLE)
+
+    def draw(self):
+        frame_int = int(self.boy.frame)
+        if frame_int >= 3:
+            frame_int = 2
+        x, y, w, h = standup_frame_data[frame_int]
+
+        if self.boy.face_dir == 1:
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x + 10, self.boy.y - 5, 100, 80)
+        else:
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 10, self.boy.y - 5, 100, 80)
+
+
+
