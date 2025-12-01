@@ -19,6 +19,7 @@ class Luffy:
 
         # 피격
         self.hp = 100  # 체력
+        self.damage = 10 # 공격력
         self.is_guarding = False
         self.hit_once = False
         self.knockback_x = 0
@@ -64,6 +65,7 @@ class Luffy:
         self.SpecialAttack = SpecialAttack(self)
         self.JumpAttack = JumpAttack(self)
         self.JumpDownAttack = JumpDownAttack(self)
+        self.Hit = Hit(self)
         self.Knockdown = Knockdown(self)
         self.Standup = Standup(self)
 
@@ -80,6 +82,7 @@ class Luffy:
             self.SpecialAttack: {},
             self.JumpAttack: {},
             self.JumpDownAttack: {},
+            self.Hit: {},
             self.Knockdown: {},
             self.Standup: {},
         })
@@ -124,6 +127,9 @@ class Luffy:
         # 다운/기상 중 입력 무시
         if isinstance(self.state_machine.cur_state, Knockdown) or \
                 isinstance(self.state_machine.cur_state, Standup):
+            return
+        # Hit 중이면 입력 무시
+        if isinstance(self.state_machine.cur_state, Hit):
             return
 
         # 점프 중일 때 상태 전이 (점프 공격 우선 처리)
@@ -362,7 +368,8 @@ class Luffy:
     # ----------------------------------------------------
     # 데미지 처리
     # ----------------------------------------------------
-    def apply_hit(self, attacker, damage=10):
+    def apply_hit(self, attacker):
+
         if attacker.hit_once:
             return
 
@@ -371,28 +378,53 @@ class Luffy:
             attacker.hit_once = True
             return
 
-        # HP 감소
-        self.hp -= damage
-        print(f'Player {self.index} HP: {self.hp}')
-
         attacker.hit_once = True
 
-        # 넉백
-        power_x = 350
-        power_y = 400
+        # 피해자가 맞을 때 공격자의 damage를 봐야 한다!
+        if attacker.damage == 10:  # 기본 공격
+            self.hp -= 10
+            print(f"Player {self.index} HP: {self.hp}")
 
-        self.knockback_x = power_x if attacker.face_dir == 1 else -power_x
-        self.knockback_y = power_y
+            # 기본 넉백
+            if attacker.face_dir == 1:
+                self.x += 20
+            else:
+                self.x -= 20
 
-        self.is_knockback = True
-        self.is_jumping = True
+            # 기본 히트 모션
+            self.state_machine.change_state(self.Hit)
 
-        self.state_machine.change_state(self.Knockdown)
+        else:  # attacker.damage == 20 → 필살기
+            self.hp -= 20
+            print(f"Player {self.index} HP: {self.hp}")
 
-        # 죽음 처리 간단 예시
+            # 넉다운 넉백
+            power_x = 350
+            power_y = 400
+
+            self.knockback_x = power_x if attacker.face_dir == 1 else -power_x
+            self.knockback_y = power_y
+
+            self.is_knockback = True
+            self.is_jumping = True
+
+            self.state_machine.change_state(self.Knockdown)
+
         if self.hp <= 0:
             self.hp = 0
-            print(f'Player {self.index} KO!')
+            print(f"Player {self.index} KO!")
+            # 넉다운 넉백
+            power_x = 350
+            power_y = 400
+
+            self.knockback_x = power_x if attacker.face_dir == 1 else -power_x
+            self.knockback_y = power_y
+
+            self.is_knockback = True
+            self.is_jumping = True
+
+            self.state_machine.change_state(self.Knockdown)
+
 
     # ----------------------------------------------------
     # 충돌 처리 (Floor / Pushbox / Hitbox vs Hurtbox)
@@ -430,7 +462,7 @@ class Luffy:
                     for hurt in other.hurtboxes:
                         hurt_world = other.get_world_box(hurt, use_face_dir=False)
                         if self.box_intersect(hb_world, hurt_world):
-                            other.apply_hit(self, damage=10)
+                            other.apply_hit(self)
                             return  # 한 번 맞으면 이 충돌에서 더 이상 처리 안 함
 
 
@@ -997,8 +1029,11 @@ class SpecialAttack:
     def enter(self, e):
         self.boy.frame = 0
         self.boy.dir = 0
+        self.boy.damage = 20 # 필살기 데미지 20
 
     def exit(self, e):
+        self.boy.damage = 10 # 끝나면 다시 원래대로
+
         if self.boy.index == 1:
             self.boy.pressed_keys.discard(SDLK_o)
         else:
@@ -1045,6 +1080,47 @@ class SpecialAttack:
                 self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 100, self.boy.y - 5, 200, 80)
             else:
                 self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y - 5, 200, 80)
+
+
+
+# =========================================================
+# Hit (기본 맞는 모션)
+# =========================================================
+hit_duration = 0.25
+hit_frame_data = [
+    [108, 926, 42, 49],
+]
+
+class Hit:
+    def __init__(self, boy):
+        self.boy = boy
+        self.timer = 0
+
+    def enter(self, e=None):
+        self.timer = 0
+        self.boy.frame = 0
+        self.boy.dir = 0  # 이동 중지
+
+    def exit(self, e=None):
+        pass
+
+    def do(self):
+        dt = game_framework.frame_time
+        self.timer += dt
+
+        if self.timer >= hit_duration:
+            self.boy.state_machine.change_state(self.boy.IDLE)
+
+    def draw(self):
+        x, y, w, h = hit_frame_data[0]
+
+        if self.boy.face_dir == 1:
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y - 10, 90, 80)
+        else:
+            self.boy.image.clip_composite_draw(
+                x, y, w, h, 0, 'h',
+                self.boy.x, self.boy.y - 10, 90, 80
+            )
 
 
 
@@ -1110,9 +1186,9 @@ class Knockdown:
         x, y, w, h = knockdown_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y - 30, 100, 70)
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y - 30, 100, 60)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h',self.boy.x, self.boy.y - 30, 100, 70)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h',self.boy.x, self.boy.y - 30, 100, 60)
 
 
 # =========================================================
