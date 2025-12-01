@@ -17,10 +17,13 @@ class Luffy:
         self.is_grounded = True
         self.image = load_image('luffy_sprite.png')
 
-        # --------- HP / 박스 시스템 관련 ----------
+        # 피격
         self.hp = 100  # 체력
         self.is_guarding = False
         self.hit_once = False
+        self.knockback_x = 0
+        self.knockback_y = 0
+        self.is_knockback = False
 
         # Pushbox
         self.pushbox = (-20, -40, 40, 80)
@@ -225,12 +228,26 @@ class Luffy:
         # hitbox는 기본적으로 비워두고, 공격 상태에서만 채움
         self.hitboxes = []
 
+        # 넉백 처리
+        if self.is_knockback:
+            dt = game_framework.frame_time
+            self.x += self.knockback_x * dt
+            self.y += self.knockback_y * dt
+
+            # 중력 적용
+            self.knockback_y -= self.gravity * dt
+
+            # 바닥에 닿으면 넉백 종료
+            if self.y <= self.base_y:
+                self.y = self.base_y
+                self.is_knockback = False
+
         # 상태 머신 업데이트
         self.state_machine.update()
 
         # 위치 보정
         self._clamp_x_position()
-        if not self.is_jumping:
+        if not self.is_jumping and not self.is_knockback:
             self.y = self.base_y
 
 
@@ -346,7 +363,6 @@ class Luffy:
     # 데미지 처리
     # ----------------------------------------------------
     def apply_hit(self, attacker, damage=10):
-        # 이번 공격에서 이미 처리되었으면 무시
         if attacker.hit_once:
             return
 
@@ -359,11 +375,17 @@ class Luffy:
         self.hp -= damage
         print(f'Player {self.index} HP: {self.hp}')
 
-        # 간단한 넉백
-        if attacker.face_dir == 1:
-            self.x += 20
-        else:
-            self.x -= 20
+        attacker.hit_once = True
+
+        # 넉백
+        power_x = 350
+        power_y = 400
+
+        self.knockback_x = power_x if attacker.face_dir == 1 else -power_x
+        self.knockback_y = power_y
+
+        self.is_knockback = True
+        self.is_jumping = True
 
         self.state_machine.change_state(self.Knockdown)
 
@@ -1029,11 +1051,22 @@ class SpecialAttack:
 # =========================================================
 # Knockdown (다운 상태)
 # =========================================================
-
+knockdown_time_per_action = 0.3
+knockdown_action_per_time = 1.0 / knockdown_time_per_action
+knockdown_frames_per_action = 6
+knockdown_frame_per_second = knockdown_frames_per_action * knockdown_action_per_time
 knockdown_frame_data = [
-    [455, 648, 50, 50],
-    [516, 648, 64, 48],
-    [593, 648, 47, 49],
+    [16, 926, 37, 51],
+    [62, 926, 38, 41],
+    [108, 926, 42, 49],
+    [158, 926, 47, 42],
+    [223, 926, 49, 35],
+    [286, 926, 54, 33],
+    [350, 926, 54, 29],
+    [413, 926, 57, 32],
+    [479, 926, 54, 28],
+    [548, 926, 38, 39],
+    [596, 926, 60, 25],
 ]
 
 class Knockdown:
@@ -1060,6 +1093,10 @@ class Knockdown:
 
     def do(self):
         dt = game_framework.frame_time
+        self.boy.frame += knockdown_frame_per_second * dt
+
+        if self.boy.frame >= len(knockdown_frame_data):
+            self.boy.frame = len(knockdown_frame_data) - 1
 
         self.timer += dt
         if self.timer >= self.down_time:
@@ -1067,23 +1104,29 @@ class Knockdown:
 
     def draw(self):
         frame_int = int(self.boy.frame)
-        if frame_int >= 3:
-            frame_int = 2
-        x, y, w, h = standup_frame_data[frame_int]
+        if frame_int >= len(knockdown_frame_data):
+            frame_int = len(knockdown_frame_data) - 1
+
+        x, y, w, h = knockdown_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, self.boy.x + 10, self.boy.y - 5, 100, 80)
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y - 30, 100, 70)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 10, self.boy.y - 5, 100, 80)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h',self.boy.x, self.boy.y - 30, 100, 70)
 
 
 # =========================================================
 # Standup (기상 상태)
 # =========================================================
+standup_time_per_action = 1
+standup_action_per_time = 1.0 / standup_time_per_action
+standup_frames_per_action = 6
+standup_frame_per_second = standup_frames_per_action * standup_action_per_time
 standup_frame_data = [
-    [455, 648, 50, 50],
-    [516, 648, 64, 48],
-    [593, 648, 47, 49],
+    [18, 874, 36, 36],
+    [60, 874, 58, 33],
+    [122, 874, 42, 40],
+    [168, 874, 41, 42],
 ]
 
 class Standup:
@@ -1102,6 +1145,8 @@ class Standup:
     def do(self):
         dt = game_framework.frame_time
         self.timer += dt
+        self.boy.frame = (self.boy.frame + standup_frame_per_second * dt) % 4
+
 
         # 기상 애니메이션 끝나면 Idle 로
         if self.timer >= self.duration:
@@ -1109,14 +1154,14 @@ class Standup:
 
     def draw(self):
         frame_int = int(self.boy.frame)
-        if frame_int >= 3:
-            frame_int = 2
+        if self.boy.frame >= 4:
+            self.boy.frame = 3
         x, y, w, h = standup_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, self.boy.x + 10, self.boy.y - 5, 100, 80)
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y - 10, 90, 70)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 10, self.boy.y - 5, 100, 80)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y - 10, 90, 70)
 
 
 
