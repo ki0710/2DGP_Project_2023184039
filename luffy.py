@@ -19,11 +19,13 @@ class Luffy:
 
         # --------- HP / 박스 시스템 관련 ----------
         self.hp = 100  # 체력
+        self.is_guarding = False
+        self.hit_once = False
 
-        # Pushbox (캐릭터 밀기용 박스 - 화면 기준이 아니라 캐릭터 중심 기준 offset)
+        # Pushbox
         self.pushbox = (-20, -40, 40, 80)
 
-        # Hurtbox / Hitbox (로컬 좌표 기준)
+        # Hurtbox / Hitbox
         self.default_hurtbox = (-15, -40, 30, 80)  # 몸통 피격 판정
         self.hurtboxes = []  # 매 프레임 갱신
         self.hitboxes = []   # 공격 프레임에만 생성
@@ -330,13 +332,21 @@ class Luffy:
             other.x -= overlap / 2
 
     def get_bb(self):
-        # 기존 AABB (안 쓰더라도 game_world.collide용으로 유지)
         return self.x - 20, self.y - 40, self.x + 20, self.y + 40
 
     # ----------------------------------------------------
     # 데미지 처리
     # ----------------------------------------------------
     def apply_hit(self, attacker, damage=10):
+        # 이번 공격에서 이미 처리되었으면 무시
+        if attacker.hit_once:
+            return
+
+        if self.is_guarding:
+            print("Blocked!")
+            attacker.hit_once = True
+            return
+
         # HP 감소
         self.hp -= damage
         print(f'Player {self.index} HP: {self.hp}')
@@ -551,8 +561,10 @@ class Guard:
         self.boy.frame = 0
         self.state = 'enter'
         self.time = get_time()
+        self.boy.is_guarding = True
 
     def exit(self, e=None):
+        self.boy.is_guarding = False
         pass
 
     def do(self):
@@ -584,14 +596,12 @@ attack_frame_data = [
     [593, 648, 47, 49],
 ]
 
-# Attack용 히트박스 데이터 (로컬 좌표 기준)
-# (offset_x, offset_y, width, height)
+# Attack용 히트박스 데이터
 attack_hitbox_data = [
     [],                          # frame 0 (시동)
-    [(20, -10, 40, 20)],         # frame 1 (실제 히트)
-    [(25, -10, 40, 20)],         # frame 2 (막타)
+    [(20, -10, 25, 20)],         # frame 1 (실제 히트)
+    [(25, -10, 25, 20)],         # frame 2 (막타)
 ]
-
 
 class Attack:
     def __init__(self, boy):
@@ -600,6 +610,7 @@ class Attack:
     def enter(self, e):
         self.boy.frame = 0
         self.boy.dir = 0  # 공격 중에는 이동 X
+        self.boy.hit_once = False  # 이번 공격은 아직 히트시키지 않음
 
     def exit(self, e):
         if self.boy.index == 1:
