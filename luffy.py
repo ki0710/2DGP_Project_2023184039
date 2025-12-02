@@ -19,7 +19,6 @@ class Luffy:
 
         # 피격
         self.hp = 100  # 체력
-        self.damage = 10 # 공격력
         self.is_guarding = False
         self.hit_once = False
         self.knockback_x = 0
@@ -373,7 +372,7 @@ class Luffy:
             other.x -= overlap / 2
 
     def get_bb(self):
-        return self.x - 20, self.y - 40, self.x + 20, self.y + 40
+        return self.x - 200, self.y - 40, self.x + 200, self.y + 200
 
     def auto_facing(self):
         import play_mode
@@ -479,11 +478,11 @@ class Luffy:
             play_mode.winner = attacker.index
             play_mode.end_time = get_time()
 
-    # ----------------------------------------------------
-    # 충돌 처리 (Floor / Pushbox / Hitbox vs Hurtbox)
-    # ----------------------------------------------------
     def handle_collision(self, group, other):
-        # 바닥 충돌
+
+        # -------------------------
+        # 1) 바닥 충돌
+        # -------------------------
         if group in ('player1:floor', 'player2:floor'):
             self.is_grounded = True
             self.y = self.base_y
@@ -497,26 +496,31 @@ class Luffy:
                 self.pressed_keys.discard(SDLK_KP_2)
 
             self._update_state()
-            # JumpDownAttack 상태에서 땅에 닿으면 Idle로 복귀
+
             if isinstance(self.state_machine.cur_state, JumpDownAttack):
                 self.state_machine.change_state(self.IDLE)
             return
 
-        # 플레이어끼리 충돌
+        # -------------------------
+        # 2) Pushbox 충돌 처리 (근접일 때만)
+        # -------------------------
         if group in ('player1:player2', 'player2:player1'):
-            # 1) Pushbox로 서로 밀기
-            self.resolve_pushbox(other)
+            if self.pushbox is not None and other.pushbox is not None:
+                self.resolve_pushbox(other)
 
-            # 2) Hitbox vs Hurtbox 판정 (self가 공격자)
-            # 공격 중이 아닐 때는 self.hitboxes가 빈 리스트라서 자연스럽게 무시됨
+
             if len(self.hitboxes) > 0 and len(other.hurtboxes) > 0:
                 for hb in self.hitboxes:
                     hb_world = self.get_world_box(hb, use_face_dir=True)
                     for hurt in other.hurtboxes:
                         hurt_world = other.get_world_box(hurt, use_face_dir=False)
                         if self.box_intersect(hb_world, hurt_world):
-                            other.apply_hit(self, self.damage)
-                            return  # 한 번 맞으면 이 충돌에서 더 이상 처리 안 함
+
+                            damage = getattr(self.state_machine.cur_state, "damage", 0)
+
+                            if not self.hit_once:
+                                other.apply_hit(self, damage)
+                            return
 
 
 # =========================================================
@@ -1135,16 +1139,16 @@ special_attack_frame_data = [
 ]
 
 special_attack_hitbox_data = [
-    [],
-    [(10, 20, 35, 40)],
-    [(15, 25, 40, 45)],
-    [],
-    [],
+    [],  # frame 0 (시동)
+    [(20, -10, 70, 20)],  # frame 1 (실제 히트)
+    [(25, -10, 70, 20)],
     [],
     [],
     [],
     [],
     [],
+    [(130, -35, 70, 70)],
+    [(130, -35, 70, 70)],
     [],
     [],
     [],
@@ -1158,11 +1162,9 @@ class SpecialAttack:
     def enter(self, e):
         self.boy.frame = 0
         self.boy.dir = 0
-        self.boy.damage = 20 # 필살기 데미지 20
+        self.boy.hit_once = False
 
     def exit(self, e):
-        self.boy.damage = 10 # 끝나면 다시 원래대로
-
         if self.boy.index == 1:
             self.boy.pressed_keys.discard(SDLK_o)
         else:
