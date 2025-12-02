@@ -20,13 +20,24 @@ game_over = False
 winner = None
 end_time = 0
 
+start_phase = 0   # 0 = 1P 시작모션, 1 = 2P 시작모션, 2 = 조작 가능
+start_motion_done_1p = False
+start_motion_done_2p = False
+
+
 def handle_events():
+    global start_phase
+
     event_list = get_events()
     for event in event_list:
         if event.type == SDL_QUIT:
             game_framework.quit()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
             game_framework.change_mode(title_mode)
+
+        # 아직 조작 불가면 입력 무시
+        if start_phase < 2:
+            return
 
         if event.type == SDL_KEYDOWN or event.type == SDL_KEYUP:
                 player1.handle_event(event)
@@ -208,6 +219,11 @@ def open(*args):
         game_world.add_collision_pair('player1:player2', None, player2)
         game_world.add_collision_pair('player2:floor', player2, None)
 
+    global start_phase
+    start_phase = 0
+    player1.state_machine.change_state(player1.Startpose)
+
+
 def init(*args):
     game_world.add_collision_pair('player1:player2', player1, player2)
     game_world.add_collision_pair('player1:floor', player1, floor)
@@ -218,7 +234,25 @@ def finish():
     game_world.clear()
 
 def update():
-    global game_over, end_time
+    global start_phase, game_over, end_time
+
+    # 1P 시작 모션
+    if start_phase == 0:
+        game_world.update()
+
+        # 1P 모션 끝났는지 체크
+        if player1.start_pose_finished:
+            start_phase = 1
+            player2.state_machine.change_state(player2.Startpose)
+        return
+
+    # 2P 시작 모션
+    if start_phase == 1:
+        game_world.update()
+
+        if player2.start_pose_finished:
+            start_phase = 2   # 이제 둘 다 끝남 → 게임 시작
+        return
 
     if game_over:
         # 캐릭터 움직임/넉백/애니메이션은 계속 업데이트됨
@@ -229,10 +263,10 @@ def update():
             import title_mode
             game_framework.change_mode(title_mode)
         return
-
-    # 평상시 게임 진행
+    # 정상 게임 진행
     game_world.update()
     game_world.handle_collisions()
+
 
 
 
@@ -258,4 +292,21 @@ def draw_winner_text():
         return
     else:
         print(f"Player2 Win!")
+        return
+
+def notify_start_pose_done(index):
+    global start_phase
+
+    # 1P 모션 끝 → 2P 모션 시작
+    if index == 1 and start_phase == 0:
+        start_phase = 1
+        player2.state_machine.change_state(player2.Startpose)
+        return
+
+    # 2P 모션 끝 → 게임 조작 가능
+    if index == 2 and start_phase == 1:
+        start_phase = 2
+        # 둘을 Idle로 전환
+        player1.state_machine.change_state(player1.IDLE)
+        player2.state_machine.change_state(player2.IDLE)
         return

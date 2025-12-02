@@ -475,6 +475,9 @@ class Luffy:
     # 데미지 처리
     # ----------------------------------------------------
     def apply_hit(self, attacker, damage):
+        # 다운 or 기상 중 → 데미지 안 받음
+        if isinstance(self.state_machine.cur_state, (Knockdown, Standup)):
+            return
 
         if attacker.hit_once:
             return
