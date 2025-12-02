@@ -135,8 +135,8 @@ class Luffy:
         if isinstance(self.state_machine.cur_state, (Knockdown, Standup, Winpose)):
             return
 
-        # Hit 중이면 입력 무시
-        if isinstance(self.state_machine.cur_state, Hit):
+        # Hit / Knockdown / Winpose 상태에서는 방향 변경 금지
+        if isinstance(self.state_machine.cur_state, (Hit, Knockdown, Winpose)):
             return
 
         # 점프 중일 때 상태 전이 (점프 공격 우선 처리)
@@ -258,6 +258,9 @@ class Luffy:
         # 상태 머신 업데이트
         self.state_machine.update()
 
+        # 자동 바라보기 적용
+        self.auto_facing()
+
         # 위치 보정
         self._clamp_x_position()
         if not self.is_jumping and not self.is_knockback:
@@ -372,6 +375,39 @@ class Luffy:
     def get_bb(self):
         return self.x - 20, self.y - 40, self.x + 20, self.y + 40
 
+    def auto_facing(self):
+        import play_mode
+
+        # 게임 오버면 더 이상 방향 안 바꿈
+        if play_mode.game_over:
+            return
+
+        # 현재 상태가 공격/피격/넘어짐/승리포즈면 방향 고정
+        if isinstance(self.state_machine.cur_state, (
+                Jump, Attack, Attack2, Attack3,
+                SpecialAttack, JumpAttack, JumpDownAttack,
+                Hit, Knockdown, Winpose
+        )):
+            return
+
+        # 상대 플레이어 찾기
+        other = None
+        if self.index == 1:
+            other = play_mode.player2
+        else:
+            other = play_mode.player1
+
+        # 혹시 아직 로딩 전이면
+        if other is None:
+            return
+
+        # x 좌표 비교해서 자동 방향 설정
+        if self.x < other.x:
+            self.face_dir = 1  # 오른쪽 바라보기
+        else:
+            self.face_dir = -1  # 왼쪽 바라보기
+
+
     # ----------------------------------------------------
     # 데미지 처리
     # ----------------------------------------------------
@@ -428,6 +464,14 @@ class Luffy:
             self.state_machine.change_state(self.Knockdown)
             # 승리자 승리 포즈
             attacker.state_machine.change_state(attacker.Winpose)
+
+            # 히트 시 둘 다 서로 바라보게
+            if self.x < attacker.x:
+                self.face_dir = 1  # 피격자
+                attacker.face_dir = -1  # 공격자
+            else:
+                self.face_dir = -1
+                attacker.face_dir = 1
 
             # 게임 오버 설정
             import play_mode
