@@ -273,10 +273,11 @@ def update():
 def draw():
     clear_canvas()
     game_world.render()
-    update_canvas()
 
     if game_over:
         draw_winner_text()
+
+    update_canvas()
 
 
 def pause():
@@ -287,17 +288,17 @@ def resume():
 
 
 def draw_winner_text():
+    font = load_font('ENCR10B.TTF', 100)
     if winner == 1:
-        print(f"Player1 Win!")
-        return
+        font.draw(350, 400, "PLAYER 1 WIN", (255, 255, 0))
     else:
-        print(f"Player2 Win!")
-        return
+        font.draw(350, 400, "PLAYER 2 WIN", (255, 255, 0))
+
 
 def notify_start_pose_done(index):
     global start_phase
 
-    # 1P 모션 끝 → 2P 모션 시작
+    # 1P 모션 끝 → 2P 모션 시작1
     if index == 1 and start_phase == 0:
         start_phase = 1
         player2.state_machine.change_state(player2.Startpose)

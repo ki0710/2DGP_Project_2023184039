@@ -18,13 +18,13 @@ class Luffy:
         self.image = load_image('luffy_sprite.png')
 
         # 피격
-        self.hp = 100  # 체력
+        self.hp = 10  # 체력
         self.is_guarding = False
         self.hit_once = False
         self.knockback_x = 0
         self.knockback_y = 0
         self.is_knockback = False
-        self.super_gauge = 100  # 현재 필살기 게이지
+        self.super_gauge = 0  # 현재 필살기 게이지
         self.super_max = 100  # 가득 차야 발동 가능
         self.super_gain_on_hit = 10  # 공격 맞출 때 얻는 양
         self.super_gain_on_get_hit = 5  # 맞을 때 얻는 양
