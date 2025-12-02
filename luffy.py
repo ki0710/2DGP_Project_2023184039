@@ -65,8 +65,8 @@ class Luffy:
         self.Jump = Jump(self)
         self.Dash = Dash(self)
         self.Attack = Attack(self)
-        self.Attack2 = Attack2(self)
-        self.Attack3 = Attack3(self)
+        self.Upattack = Upattack(self)
+        self.Downattack = Downattack(self)
         self.SpecialAttack = SpecialAttack(self)
         self.JumpAttack = JumpAttack(self)
         self.JumpDownAttack = JumpDownAttack(self)
@@ -83,8 +83,8 @@ class Luffy:
             self.Jump: {},
             self.Dash: {},
             self.Attack: {},
-            self.Attack2: {},
-            self.Attack3: {},
+            self.Upattack: {},
+            self.Downattack: {},
             self.SpecialAttack: {},
             self.JumpAttack: {},
             self.JumpDownAttack: {},
@@ -106,8 +106,8 @@ class Luffy:
             jump = SDLK_k in self.pressed_keys
             dash = SDLK_l in self.pressed_keys
             attack = SDLK_j in self.pressed_keys
-            attack2 = SDLK_u in self.pressed_keys
-            attack3 = SDLK_i in self.pressed_keys
+            upattack = SDLK_u in self.pressed_keys
+            downattack = SDLK_i in self.pressed_keys
             special_attack = SDLK_o in self.pressed_keys
         else:
             left = SDLK_LEFT in self.pressed_keys
@@ -116,14 +116,14 @@ class Luffy:
             jump = SDLK_KP_2 in self.pressed_keys
             dash = SDLK_KP_3 in self.pressed_keys
             attack = SDLK_KP_1 in self.pressed_keys
-            attack2 = SDLK_KP_4 in self.pressed_keys
-            attack3 = SDLK_KP_5 in self.pressed_keys
+            upattack = SDLK_KP_4 in self.pressed_keys
+            downattack = SDLK_KP_5 in self.pressed_keys
             special_attack = SDLK_KP_6 in self.pressed_keys
 
         # 공격 중에는 상태 변경 금지
         if isinstance(self.state_machine.cur_state, Attack) or \
-                isinstance(self.state_machine.cur_state, Attack2) or \
-                isinstance(self.state_machine.cur_state, Attack3) or \
+                isinstance(self.state_machine.cur_state, Upattack) or \
+                isinstance(self.state_machine.cur_state, Downattack) or \
                 isinstance(self.state_machine.cur_state, SpecialAttack) or \
                 isinstance(self.state_machine.cur_state, JumpAttack) or \
                 isinstance(self.state_machine.cur_state, JumpDownAttack):
@@ -190,11 +190,11 @@ class Luffy:
             if attack:
                 self.state_machine.change_state(self.Attack)
                 return
-            elif attack2:
-                self.state_machine.change_state(self.Attack2)
+            elif upattack:
+                self.state_machine.change_state(self.Upattack)
                 return
-            elif attack3:
-                self.state_machine.change_state(self.Attack3)
+            elif downattack:
+                self.state_machine.change_state(self.Downattack)
                 return
             elif special_attack:
                 self.state_machine.change_state(self.SpecialAttack)
@@ -384,7 +384,7 @@ class Luffy:
 
         # 현재 상태가 공격/피격/넘어짐/승리포즈면 방향 고정
         if isinstance(self.state_machine.cur_state, (
-                Jump, Attack, Attack2, Attack3,
+                Jump, Attack, Upattack, Downattack,
                 SpecialAttack, JumpAttack, JumpDownAttack,
                 Hit, Knockdown, Winpose
         )):
@@ -768,12 +768,12 @@ class Attack:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 10, self.boy.y - 5, 100, 80)
 
 
-# Attack2 (위 공격)
-Attack2_time_per_action = 0.8
-Attack2_action_per_time = 1.0 / Attack2_time_per_action
-Attack2_frames_per_action = 8
-Attack2_frame_per_second = Attack2_frames_per_action * Attack2_action_per_time
-Attack2_frame_data = [
+# Upattack (위 공격)
+Upattack_time_per_action = 0.8
+Upattack_action_per_time = 1.0 / Upattack_time_per_action
+Upattack_frames_per_action = 8
+Upattack_frame_per_second = Upattack_frames_per_action * Upattack_action_per_time
+Upattack_frame_data = [
     [19, 243, 45, 42],
     [98, 243, 46, 49],
     [167, 243, 57, 47],
@@ -784,7 +784,7 @@ Attack2_frame_data = [
     [658, 243, 32, 53],
 ]
 
-attack2_hitbox_data = [
+upattack_hitbox_data = [
     [],
     [(10, 20, 35, 40)],
     [(15, 25, 40, 45)],
@@ -795,7 +795,7 @@ attack2_hitbox_data = [
     [],
 ]
 
-class Attack2:
+class Upattack:
     def __init__(self, boy):
         self.boy = boy
         self.damage = 10
@@ -816,13 +816,13 @@ class Attack2:
         forward_speed = 100
         self.boy.x += self.boy.face_dir * forward_speed * dt
 
-        self.boy.frame += Attack2_frame_per_second * dt
+        self.boy.frame += Upattack_frame_per_second * dt
 
         # 히트박스 설정
         frame_int = int(self.boy.frame)
         self.boy.hitboxes = []
-        if frame_int < len(attack2_hitbox_data):
-            for hb in attack2_hitbox_data[frame_int]:
+        if frame_int < len(upattack_hitbox_data):
+            for hb in upattack_hitbox_data[frame_int]:
                 self.boy.hitboxes.append(hb)
 
         if self.boy.frame >= 8:
@@ -834,7 +834,7 @@ class Attack2:
         frame_int = int(self.boy.frame)
         if frame_int >= 8:
             frame_int = 7
-        x, y, w, h = Attack2_frame_data[frame_int]
+        x, y, w, h = Upattack_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
             self.boy.image.clip_draw(x, y, w, h, self.boy.x + 10, self.boy.y - 5, 100, 80)
@@ -842,12 +842,12 @@ class Attack2:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x - 10, self.boy.y - 5, 100, 80)
 
 
-# Attack3 (아래 공격)
-Attack3_time_per_action = 0.8
-Attack3_action_per_time = 1.0 / Attack3_time_per_action
-Attack3_frames_per_action = 7
-Attack3_frame_per_second = Attack3_frames_per_action * Attack3_action_per_time
-Attack3_frame_data = [
+# Downattack (아래 공격)
+Downattack_time_per_action = 0.8
+Downattack_action_per_time = 1.0 / Downattack_time_per_action
+Downattack_frames_per_action = 7
+Downattack_frame_per_second = Downattack_frames_per_action * Downattack_action_per_time
+Downattack_frame_data = [
     [22, 173, 93, 50],
     [132, 173, 82, 50],
     [234, 173, 97, 48],
@@ -856,7 +856,7 @@ Attack3_frame_data = [
     [576, 173, 51, 50],
     [640, 173, 32, 50],
 ]
-attack3_hitbox_data = [
+downattack_hitbox_data = [
     [],
     [(10, 20, 35, 40)],
     [(15, 25, 40, 45)],
@@ -867,7 +867,7 @@ attack3_hitbox_data = [
 ]
 
 
-class Attack3:
+class Downattack:
     def __init__(self, boy):
         self.boy = boy
         self.damage = 10
@@ -888,13 +888,13 @@ class Attack3:
         forward_speed = 100
         self.boy.x += self.boy.face_dir * forward_speed * dt
 
-        self.boy.frame += Attack3_frame_per_second * dt
+        self.boy.frame += Downattack_frame_per_second * dt
 
         # 히트박스 설정
         frame_int = int(self.boy.frame)
         self.boy.hitboxes = []
-        if frame_int < len(attack3_hitbox_data):
-            for hb in attack3_hitbox_data[frame_int]:
+        if frame_int < len(downattack_hitbox_data):
+            for hb in downattack_hitbox_data[frame_int]:
                 self.boy.hitboxes.append(hb)
 
         if self.boy.frame >= 7:
@@ -906,7 +906,7 @@ class Attack3:
         frame_int = int(self.boy.frame)
         if frame_int >= 7:
             frame_int = 6
-        x, y, w, h = Attack3_frame_data[frame_int]
+        x, y, w, h = Downattack_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
             self.boy.image.clip_draw(x, y, w, h, self.boy.x + 10, self.boy.y - 5, 100, 80)
