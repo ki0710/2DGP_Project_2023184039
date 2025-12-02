@@ -16,6 +16,9 @@ from background import Background_1, Background_2, Background_3, Background_4, B
 
 player1 = None
 player2 = None
+game_over = False
+winner = None
+end_time = 0
 
 def handle_events():
     event_list = get_events()
@@ -32,7 +35,7 @@ def handle_events():
 def open(*args):
     global player1, player2, background, floor
 
-    map_name = args[2] if args and len(args) > 0 else "colosseum"
+    map_name = args[2] if args and len(args) > 0 else "valley"
 
     if map_name == "colosseum":
         background = Background_1()
@@ -86,7 +89,7 @@ def open(*args):
         game_world.add_collision_pair('player1:floor', player1, None)
 
     elif p1_char_name == "zoro":
-        player1 = Zoro(index=1)
+        player1 = Luffy(index=1)
         player1.x, player1.y = 300, 90
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
@@ -94,7 +97,7 @@ def open(*args):
         game_world.add_collision_pair('player1:floor', player1, None)
 
     elif p1_char_name == "sanji":
-        player1 = Sanji(index=1)
+        player1 = Luffy(index=1)
         player1.x, player1.y = 300, 90
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
@@ -102,7 +105,7 @@ def open(*args):
         game_world.add_collision_pair('player1:floor', player1, None)
 
     elif p1_char_name == "usopp":
-        player1 = Usopp(index=1)
+        player1 = Luffy(index=1)
         player1.x, player1.y = 300, 87
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
@@ -110,7 +113,7 @@ def open(*args):
         game_world.add_collision_pair('player1:floor', player1, None)
 
     elif p1_char_name == "naruto":
-        player1 = Naruto(index=1)
+        player1 = Luffy(index=1)
         player1.x, player1.y = 300, 85
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
@@ -118,7 +121,7 @@ def open(*args):
         game_world.add_collision_pair('player1:floor', player1, None)
 
     elif p1_char_name == "naruto2":
-        player1 = Naruto2(index=1)
+        player1 = Luffy(index=1)
         player1.x, player1.y = 300, 93
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
@@ -126,7 +129,7 @@ def open(*args):
         game_world.add_collision_pair('player1:floor', player1, None)
 
     elif p1_char_name == "kakasi":
-        player1 = Kakasi(index=1)
+        player1 = Luffy(index=1)
         player1.x, player1.y = 300, 87
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
@@ -134,7 +137,7 @@ def open(*args):
         game_world.add_collision_pair('player1:floor', player1, None)
 
     elif p1_char_name == "gaara":
-        player1 = Gaara(index=1)
+        player1 = Luffy(index=1)
         player1.x, player1.y = 300, 86
         player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(player1, 1)
@@ -150,7 +153,7 @@ def open(*args):
         game_world.add_collision_pair('player2:floor', player2, None)
 
     elif p2_char_name == "zoro":
-        player2 = Zoro(index=2)
+        player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 90
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
@@ -158,7 +161,7 @@ def open(*args):
         game_world.add_collision_pair('player2:floor', player2, None)
 
     elif p2_char_name == "sanji":
-        player2 = Sanji(index=2)
+        player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 90
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
@@ -166,7 +169,7 @@ def open(*args):
         game_world.add_collision_pair('player2:floor', player2, None)
 
     elif p2_char_name == "usopp":
-        player2 = Usopp(index=2)
+        player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 87
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
@@ -174,7 +177,7 @@ def open(*args):
         game_world.add_collision_pair('player2:floor', player2, None)
 
     elif p2_char_name == "naruto":
-        player2 = Naruto(index=2)
+        player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 85
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
@@ -182,7 +185,7 @@ def open(*args):
         game_world.add_collision_pair('player2:floor', player2, None)
 
     elif p2_char_name == "naruto2":
-        player2 = Naruto2(index=2)
+        player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 93
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
@@ -190,7 +193,7 @@ def open(*args):
         game_world.add_collision_pair('player2:floor', player2, None)
 
     elif p2_char_name == "kakasi":
-        player2 = Kakasi(index=2)
+        player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 87
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
@@ -198,7 +201,7 @@ def open(*args):
         game_world.add_collision_pair('player2:floor', player2, None)
 
     elif p2_char_name == "gaara":
-        player2 = Gaara(index=2)
+        player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 86
         player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(player2, 1)
@@ -215,16 +218,44 @@ def finish():
     game_world.clear()
 
 def update():
+    global game_over, end_time
+
+    if game_over:
+        # 캐릭터 움직임/넉백/애니메이션은 계속 업데이트됨
+        game_world.update()
+
+        # 5초 뒤 타이틀로
+        if get_time() - end_time >= 5:
+            import title_mode
+            game_framework.change_mode(title_mode)
+        return
+
+    # 평상시 게임 진행
     game_world.update()
     game_world.handle_collisions()
+
+
 
 def draw():
     clear_canvas()
     game_world.render()
     update_canvas()
 
+    if game_over:
+        draw_winner_text()
+
+
 def pause():
     pass
 
 def resume():
     pass
+
+
+def draw_winner_text():
+    if winner == 1:
+        print(f"Player1 Win!")
+        return
+    else:
+        print(f"Player2 Win!")
+        return

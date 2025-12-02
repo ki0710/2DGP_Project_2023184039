@@ -18,7 +18,7 @@ class Luffy:
         self.image = load_image('luffy_sprite.png')
 
         # 피격
-        self.hp = 100  # 체력
+        self.hp = 20  # 체력
         self.damage = 10 # 공격력
         self.is_guarding = False
         self.hit_once = False
@@ -73,6 +73,7 @@ class Luffy:
         self.Hit = Hit(self)
         self.Knockdown = Knockdown(self)
         self.Standup = Standup(self)
+        self.Winpose = Winpose(self)
 
         # 상태 머신 초기화
         self.state_machine = StateMachine(self.IDLE, {
@@ -90,6 +91,7 @@ class Luffy:
             self.Hit: {},
             self.Knockdown: {},
             self.Standup: {},
+            self.Winpose: {},
         })
 
     # ----------------------------------------------------
@@ -130,9 +132,9 @@ class Luffy:
         if isinstance(self.state_machine.cur_state, Dash):
             return
         # 다운/기상 중 입력 무시
-        if isinstance(self.state_machine.cur_state, Knockdown) or \
-                isinstance(self.state_machine.cur_state, Standup):
+        if isinstance(self.state_machine.cur_state, (Knockdown, Standup, Winpose)):
             return
+
         # Hit 중이면 입력 무시
         if isinstance(self.state_machine.cur_state, Hit):
             return
@@ -417,10 +419,9 @@ class Luffy:
 
         if self.hp <= 0:
             self.hp = 0
-            play_mode.game_over = True
-            play_mode.winner = 1 if attacker.index == 1 else 2
-            play_mode.end_time = get_time()
-            # 넉다운 넉백
+            print(f"Player {self.index} KO!")
+
+            # 넉백 (공중에서 날아가기)
             power_x = 350
             power_y = 400
 
@@ -428,11 +429,18 @@ class Luffy:
             self.knockback_y = power_y
 
             self.is_knockback = True
-            self.is_jumping = True
+            self.is_jumping = True  # 공중 판정
+            self.is_grounded = False  # 바닥 아님
 
             self.state_machine.change_state(self.Knockdown)
-            print(f"Player {self.index} KO!")
+            # 승리자 승리 포즈
+            attacker.state_machine.change_state(attacker.Winpose)
 
+            # 게임 오버 설정
+            import play_mode
+            play_mode.game_over = True
+            play_mode.winner = attacker.index
+            play_mode.end_time = get_time()
 
     # ----------------------------------------------------
     # 충돌 처리 (Floor / Pushbox / Hitbox vs Hurtbox)
@@ -1137,7 +1145,7 @@ class Hit:
 # =========================================================
 knockdown_time_per_action = 0.3
 knockdown_action_per_time = 1.0 / knockdown_time_per_action
-knockdown_frames_per_action = 6
+knockdown_frames_per_action = 11
 knockdown_frame_per_second = knockdown_frames_per_action * knockdown_action_per_time
 knockdown_frame_data = [
     [16, 926, 37, 51],
@@ -1183,8 +1191,9 @@ class Knockdown:
             self.boy.frame = len(knockdown_frame_data) - 1
 
         self.timer += dt
-        if self.timer >= self.down_time:
-            self.boy.state_machine.change_state(self.boy.Standup)
+        if not self.boy.hp == 0:
+            if self.timer >= self.down_time:
+                self.boy.state_machine.change_state(self.boy.Standup)
 
     def draw(self):
         frame_int = int(self.boy.frame)
@@ -1204,7 +1213,7 @@ class Knockdown:
 # =========================================================
 standup_time_per_action = 1
 standup_action_per_time = 1.0 / standup_time_per_action
-standup_frames_per_action = 6
+standup_frames_per_action = 4
 standup_frame_per_second = standup_frames_per_action * standup_action_per_time
 standup_frame_data = [
     [18, 874, 36, 36],
@@ -1233,8 +1242,9 @@ class Standup:
 
 
         # 기상 애니메이션 끝나면 Idle 로
-        if self.timer >= self.duration:
-            self.boy.state_machine.change_state(self.boy.IDLE)
+        if not self.boy.hp == 0:
+            if self.timer >= self.duration:
+                self.boy.state_machine.change_state(self.boy.IDLE)
 
     def draw(self):
         frame_int = int(self.boy.frame)
@@ -1247,5 +1257,46 @@ class Standup:
         else:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y - 10, 90, 70)
 
+# 승리 포즈
+win_time_per_action = 1
+win_action_per_time = 1.0 / win_time_per_action
+win_frames_per_action = 4
+win_frame_per_second = win_frames_per_action * win_action_per_time
+win_frame_data = [
+    [282, 874, 43, 51],
+    [331, 874, 51, 43],
+    [388, 874, 55, 38],
+    [447, 874, 54, 37],
+]
 
+
+class Winpose:
+    def __init__(self, boy):
+        self.boy = boy
+
+    def enter(self, e=None):
+        self.boy.dir = 0
+        self.boy.frame = 0
+
+    def exit(self, e=None):
+        pass
+
+    def do(self):
+        # self.boy.frame = (self.boy.frame + win_frame_per_second * game_framework.frame_time) % 4
+        self.boy.frame += win_frame_per_second * game_framework.frame_time
+
+        # 마지막 프레임에서 멈추게 함
+        if self.boy.frame >= 4:
+            self.boy.frame = 3  # 마지막 프레임에서 고정
+
+    def draw(self):
+        frame_int = int(self.boy.frame)
+        if frame_int >= 4:
+            frame_int = 3
+
+        x, y, w, h = win_frame_data[frame_int]
+        if self.boy.face_dir == 1:
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y, 80, 95)
+        else:
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, 80, 95)
 
