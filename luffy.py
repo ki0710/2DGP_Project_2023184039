@@ -24,6 +24,10 @@ class Luffy:
         self.knockback_x = 0
         self.knockback_y = 0
         self.is_knockback = False
+        self.super_gauge = 0  # 현재 필살기 게이지
+        self.super_max = 100  # 가득 차야 발동 가능
+        self.super_gain_on_hit = 10  # 공격 맞출 때 얻는 양
+        self.super_gain_on_get_hit = 5  # 맞을 때 얻는 양
 
         # Pushbox
         self.pushbox = (-20, -40, 40, 80)
@@ -159,7 +163,11 @@ class Luffy:
                 return
 
             if special_attack:
-                self.state_machine.change_state(self.SpecialAttack)
+                if self.super_gauge >= self.super_max:
+                    self.state_machine.change_state(self.SpecialAttack)
+                    self.super_gauge = 0  # 사용 후 게이지 초기화
+                else:
+                    print("필살기 게이지 부족!")  # 디버그 출력
                 return
 
             # 점프 중 이동 처리
@@ -196,7 +204,11 @@ class Luffy:
                 self.state_machine.change_state(self.Downattack)
                 return
             elif special_attack:
-                self.state_machine.change_state(self.SpecialAttack)
+                if self.super_gauge >= self.super_max:
+                    self.state_machine.change_state(self.SpecialAttack)
+                    self.super_gauge = 0  # 사용 후 게이지 초기화
+                else:
+                    print("필살기 게이지 부족!")  # 디버그 출력
                 return
 
         # 나머지 이동/가드 처리 (지상)
@@ -281,6 +293,51 @@ class Luffy:
 
         # get_bb
         draw_rectangle(*self.get_bb())
+
+        # =======================
+        # HP Bar UI
+        # =======================
+        max_hp = 100
+        bar_width = 250  # 체력바 전체 길이
+        bar_height = 20  # 체력바 두께
+        hp_ratio = self.hp / max_hp
+        fill = bar_width * hp_ratio
+
+        # 플레이어별 체력바 위치
+        if self.index == 1:
+            x, y = 250, 700  # 왼쪽 위
+        else:
+            x, y = 1150, 700  # 오른쪽 위
+
+        # 체력바 바깥(테두리)
+        draw_rectangle(x - bar_width // 2, y - bar_height // 2,
+                       x + bar_width // 2, y + bar_height // 2)
+
+        # 체력바 채워진 부분 (빨간색 계열)
+        r, g, b = 255, 50, 50
+
+        draw_rectangle(x - bar_width // 2, y - bar_height // 2,
+                       x - bar_width // 2 + fill, y + bar_height // 2)
+
+        # 필살기 게이지 UI
+        bar_width = 200
+        bar_height = 15
+        fill = (self.super_gauge / self.super_max) * bar_width
+
+        # 게이지 색깔 (노랑)
+        r, g, b = 255, 215, 0
+
+        # 플레이어 1 / 2 위치 다르게
+        if self.index == 1:
+            x, y = 200, 650
+        else:
+            x, y = 1180, 650
+
+        draw_rectangle(x - bar_width // 2, y - bar_height // 2,
+                       x + bar_width // 2, y + bar_height // 2)
+
+        draw_rectangle(x - bar_width // 2, y - bar_height // 2,
+                       x - bar_width // 2 + fill, y + bar_height // 2)
 
 
     def handle_event(self, event):
@@ -424,6 +481,10 @@ class Luffy:
         # 데미지 적용
         self.hp -= damage
         print(f"Player {self.index} HP: {self.hp}")
+        # 공격자 게이지 증가
+        attacker.super_gauge = min(attacker.super_max, attacker.super_gauge + attacker.super_gain_on_hit)
+        # 피격자 게이지 증가
+        self.super_gauge = min(self.super_max, self.super_gauge + self.super_gain_on_get_hit)
 
         # 넉다운인지 히트인지 구분
         if damage >= 20:
@@ -727,7 +788,7 @@ attack_hitbox_data = [
 class Attack:
     def __init__(self, boy):
         self.boy = boy
-        self.damage = 5  # 기본 공격 데미지
+        self.damage = 4  # 기본 공격 데미지
 
     def enter(self, e):
         self.boy.frame = 0
@@ -802,11 +863,12 @@ upattack_hitbox_data = [
 class Upattack:
     def __init__(self, boy):
         self.boy = boy
-        self.damage = 10
+        self.damage = 8
 
     def enter(self, e):
         self.boy.frame = 0
         self.boy.dir = 0
+        self.boy.hit_once = False
 
     def exit(self, e):
         if self.boy.index == 1:
@@ -874,11 +936,12 @@ downattack_hitbox_data = [
 class Downattack:
     def __init__(self, boy):
         self.boy = boy
-        self.damage = 10
+        self.damage = 8
 
     def enter(self, e):
         self.boy.frame = 0
         self.boy.dir = 0
+        self.boy.hit_once = False
 
     def exit(self, e):
         if self.boy.index == 1:
@@ -1000,6 +1063,7 @@ class JumpAttack:
         self.boy.frame = 0
         self.boy.gravity = 0
         self.boy.jump_velocity = 0
+        self.boy.hit_once = False
 
     def exit(self, e):
         self.boy.gravity = 2000
@@ -1074,6 +1138,7 @@ class JumpDownAttack:
     def enter(self, e):
         self.boy.frame = 0
         self.boy.jump_velocity = -self.fall_speed
+        self.boy.hit_once = False
 
     def exit(self, e):
         if self.boy.index == 1:
@@ -1139,9 +1204,9 @@ special_attack_frame_data = [
 ]
 
 special_attack_hitbox_data = [
-    [],  # frame 0 (시동)
-    [(20, -10, 70, 20)],  # frame 1 (실제 히트)
-    [(25, -10, 70, 20)],
+    [],
+    [],
+    [],
     [],
     [],
     [],
