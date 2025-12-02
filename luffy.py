@@ -24,7 +24,7 @@ class Luffy:
         self.knockback_x = 0
         self.knockback_y = 0
         self.is_knockback = False
-        self.super_gauge = 0  # 현재 필살기 게이지
+        self.super_gauge = 100  # 현재 필살기 게이지
         self.super_max = 100  # 가득 차야 발동 가능
         self.super_gain_on_hit = 10  # 공격 맞출 때 얻는 양
         self.super_gain_on_get_hit = 5  # 맞을 때 얻는 양
@@ -56,12 +56,10 @@ class Luffy:
         self.last_dash_time = -999  # 마지막 대시 사용 시각
         self.dash_cooldown = 0.6  # 쿨타임
 
-        # 게임 종료
-        game_over = False
-        winner = None
-        end_time = 0
+        self.start_pose_finished = False
 
         # 상태 객체 생성
+        self.Startpose = Startpose(self)
         self.IDLE = Idle(self)
         self.Run = Run(self)
         self.Guard = Guard(self)
@@ -80,6 +78,7 @@ class Luffy:
 
         # 상태 머신 초기화
         self.state_machine = StateMachine(self.IDLE, {
+            self.Startpose: {},
             self.IDLE: {},
             self.Run: {},
             self.Guard: {},
@@ -123,6 +122,10 @@ class Luffy:
             downattack = SDLK_KP_5 in self.pressed_keys
             special_attack = SDLK_KP_6 in self.pressed_keys
 
+        # 시작 모션 중에는 입력 무시
+        if play_mode.start_phase < 2:
+            return
+
         # 공격 중에는 상태 변경 금지
         if isinstance(self.state_machine.cur_state, Attack) or \
                 isinstance(self.state_machine.cur_state, Upattack) or \
@@ -140,6 +143,10 @@ class Luffy:
 
         # Hit / Knockdown / Winpose 상태에서는 방향 변경 금지
         if isinstance(self.state_machine.cur_state, (Hit, Knockdown, Winpose)):
+            return
+
+        # 시작 모션 중에는 어떤 입력도 무시
+        if isinstance(self.state_machine.cur_state, Startpose):
             return
 
         # 점프 중일 때 상태 전이 (점프 공격 우선 처리)
@@ -587,6 +594,65 @@ class Luffy:
 # =========================================================
 # STATE CLASSES
 # =========================================================
+
+# start pose
+start_pose_time_per_action = 2
+start_pose_action_per_time = 1.0 / start_pose_time_per_action
+start_pose_frames_per_action = 12
+start_pose_frame_per_second = start_pose_frames_per_action * start_pose_action_per_time
+
+start_pose_frame_data = [
+    [11, 1190, 53, 51],
+    [76, 1190, 44, 48],
+    [136, 1190, 42, 47],
+    [193, 1190, 39, 65],
+    [254, 1190, 46, 55],
+    [311, 1190, 56, 52],
+    [374, 1190, 51, 54],
+    [434, 1190, 55, 51],
+    [497, 1190, 57, 51],
+    [562, 1190, 50, 51],
+    [627, 1190, 48, 51],
+    [691, 1190, 50, 50],
+]
+
+class Startpose:
+    def __init__(self, boy):
+        self.boy = boy
+
+    def enter(self, e=None):
+        self.boy.frame = 0
+        self.boy.dir = 0
+
+    def exit(self, e=None):
+        pass
+
+    def do(self):
+        self.boy.frame += start_pose_frame_per_second * game_framework.frame_time
+
+        if self.boy.frame >= len(start_pose_frame_data):
+            # 시작 모션 끝남
+            self.boy.frame = len(start_pose_frame_data) - 1
+
+            # 다음 단계로 진행
+            self.boy.state_machine.change_state(self.boy.IDLE)
+            play_mode.notify_start_pose_done(self.boy.index)
+
+        if self.boy.frame >= len(start_pose_frame_data):
+            self.boy.frame = len(start_pose_frame_data)
+            self.boy.start_pose_finished = True
+
+    def draw(self):
+        frame = int(self.boy.frame)
+        if frame >= len(start_pose_frame_data):
+            frame = len(start_pose_frame_data) - 1
+
+        x, y, w, h = start_pose_frame_data[frame]
+        if self.boy.face_dir == 1:
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y, 90, 90)
+        else:
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h',
+                                               self.boy.x, self.boy.y, 90, 90)
 
 # Idle
 idle_time_per_action = 0.5
@@ -1212,8 +1278,8 @@ special_attack_hitbox_data = [
     [],
     [],
     [],
-    [(130, -35, 70, 70)],
-    [(130, -35, 70, 70)],
+    [(0, -35, 200, 70)],
+    [(0, -35, 200, 70)],
     [],
     [],
     [],
@@ -1481,7 +1547,7 @@ class Winpose:
 
         x, y, w, h = win_frame_data[frame_int]
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y, 90, 85)
+            self.boy.image.clip_draw(x, y, w, h, self.boy.x, self.boy.y-5, 90, 85)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y, 90, 85)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', self.boy.x, self.boy.y-5, 90, 85)
 
