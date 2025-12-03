@@ -18,7 +18,7 @@ class Luffy:
         self.image = load_image('luffy_sprite.png')
 
         # 피격
-        self.hp = 10  # 체력
+        self.hp = 100  # 체력
         self.is_guarding = False
         self.hit_once = False
         self.knockback_x = 0
@@ -299,7 +299,7 @@ class Luffy:
             draw_rectangle(*self.get_world_box(hb, use_face_dir=True))
 
         # get_bb
-        draw_rectangle(*self.get_bb())
+        # draw_rectangle(*self.get_bb())
 
         # =======================
         # HP Bar UI
@@ -436,7 +436,7 @@ class Luffy:
             other.x -= overlap / 2
 
     def get_bb(self):
-        return self.x - 200, self.y - 40, self.x + 200, self.y + 200
+        return self.x - 1000, self.y - 40, self.x + 1000, self.y + 1000
 
     def auto_facing(self):
         import play_mode
