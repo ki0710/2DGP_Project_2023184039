@@ -514,8 +514,9 @@ class Luffy:
         victim_gain = damage  # 피격자는 조금
 
         # 게이지 적용 (최대값 체크)
-        attacker.super_gauge = min(attacker.super_max, attacker.super_gauge + attacker_gain)
-        self.super_gauge = min(self.super_max, self.super_gauge + victim_gain)
+        if not isinstance(attacker.state_machine.cur_state, SpecialAttack):
+            attacker.super_gauge = min(attacker.super_max, attacker.super_gauge + attacker_gain)
+            self.super_gauge = min(self.super_max, self.super_gauge + victim_gain)
 
         # 넉다운인지 히트인지 구분
         if damage >= 20:
