@@ -508,10 +508,14 @@ class Luffy:
         # 데미지 적용
         self.hp -= damage
         print(f"Player {self.index} HP: {self.hp}")
-        # 공격자 게이지 증가
-        attacker.super_gauge = min(attacker.super_max, attacker.super_gauge + attacker.super_gain_on_hit)
-        # 피격자 게이지 증가
-        self.super_gauge = min(self.super_max, self.super_gauge + self.super_gain_on_get_hit)
+
+        # 게이지 증가량 (데미지 비례)
+        attacker_gain = damage * 2  # 공격자가 더 많이 얻음
+        victim_gain = damage  # 피격자는 조금
+
+        # 게이지 적용 (최대값 체크)
+        attacker.super_gauge = min(attacker.super_max, attacker.super_gauge + attacker_gain)
+        self.super_gauge = min(self.super_max, self.super_gauge + victim_gain)
 
         # 넉다운인지 히트인지 구분
         if damage >= 20:
