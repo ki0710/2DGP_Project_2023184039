@@ -515,6 +515,15 @@ class Luffy:
 
         # 넉다운인지 히트인지 구분
         if damage >= 20:
+            # 슈퍼 넉다운
+            power_x = 1000
+            power_y = 400
+            self.knockback_x = power_x if attacker.face_dir == 1 else -power_x
+            self.knockback_y = power_y
+            self.is_knockback = True
+            self.is_jumping = True
+            self.state_machine.change_state(self.Knockdown)
+        elif damage >= 10 and damage < 20:
             # 넉다운
             power_x = 350
             power_y = 400
@@ -523,9 +532,10 @@ class Luffy:
             self.is_knockback = True
             self.is_jumping = True
             self.state_machine.change_state(self.Knockdown)
-        else:
+
+        else: # damage < 10
             # 기본 넉백
-            knock_power = 150  # 넉백 속도
+            knock_power = 120  # 넉백 속도
             self.hit_knockback = knock_power if attacker.face_dir == 1 else -knock_power
 
             self.state_machine.change_state(self.Hit)
@@ -946,7 +956,7 @@ upattack_hitbox_data = [
 class Upattack:
     def __init__(self, boy):
         self.boy = boy
-        self.damage = 8
+        self.damage = 6
 
     def enter(self, e):
         self.boy.frame = 0
@@ -1091,7 +1101,7 @@ attack2_hitbox_data = [
 class Attack2:
     def __init__(self, boy):
         self.boy = boy
-        self.damage = 6  # 기본 공격 데미지
+        self.damage = 10  # 기본 공격 데미지
 
     def enter(self, e):
         self.boy.frame = 0
@@ -1168,7 +1178,7 @@ attack3_hitbox_data = [
 class Attack3:
     def __init__(self, boy):
         self.boy = boy
-        self.damage = 8  # 기본 공격 데미지
+        self.damage = 10  # 기본 공격 데미지
 
     def enter(self, e):
         self.boy.frame = 0
@@ -1289,7 +1299,7 @@ jump_attack_hitbox_data = [
 class JumpAttack:
     def __init__(self, boy):
         self.boy = boy
-        self.damage = 10
+        self.damage = 8
 
     def enter(self, e):
         self.boy.frame = 0
