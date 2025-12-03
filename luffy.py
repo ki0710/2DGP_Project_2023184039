@@ -507,6 +507,7 @@ class Luffy:
 
         # 데미지 적용
         self.hp -= damage
+        self.x -= 10 # 피격 시 위치 그대로
         print(f"Player {self.index} HP: {self.hp}")
 
         # 게이지 증가량 (데미지 비례)
