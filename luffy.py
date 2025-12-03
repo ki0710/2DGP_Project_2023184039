@@ -106,6 +106,7 @@ class Luffy:
     def _update_state(self):
         # 입력 감지
         if self.index == 1:
+            up = SDLK_w in self.pressed_keys
             left = SDLK_a in self.pressed_keys
             right = SDLK_d in self.pressed_keys
             guard = SDLK_s in self.pressed_keys
@@ -116,6 +117,7 @@ class Luffy:
             attack3 = SDLK_i in self.pressed_keys
             special_attack = SDLK_o in self.pressed_keys
         else:
+            up = SDLK_UP in self.pressed_keys
             left = SDLK_LEFT in self.pressed_keys
             right = SDLK_RIGHT in self.pressed_keys
             guard = SDLK_DOWN in self.pressed_keys
@@ -206,7 +208,16 @@ class Luffy:
                     return
 
         # 공격 입력 (지상)
-        if not guard:
+        if up and attack:
+            self.state_machine.change_state(self.Upattack)
+            return
+
+        if guard:
+            if attack:
+                self.state_machine.change_state(self.Downattack)
+                return
+
+        else: # not guard
             if attack:
                 self.state_machine.change_state(self.Attack)
                 return
@@ -356,15 +367,15 @@ class Luffy:
     def handle_event(self, event):
         # 키 입력 기록
         if event.type == SDL_KEYDOWN:
-            if self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s, SDLK_k, SDLK_l, SDLK_j, SDLK_u, SDLK_i, SDLK_o):
+            if self.index == 1 and event.key in (SDLK_w, SDLK_a, SDLK_d, SDLK_s, SDLK_k, SDLK_l, SDLK_j, SDLK_u, SDLK_i, SDLK_o):
                 self.pressed_keys.add(event.key)
-            elif self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN, SDLK_KP_2, SDLK_KP_3, SDLK_KP_1,SDLK_KP_4, SDLK_KP_5, SDLK_KP_6):
+            elif self.index == 2 and event.key in (SDLK_UP, SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN, SDLK_KP_2, SDLK_KP_3, SDLK_KP_1,SDLK_KP_4, SDLK_KP_5, SDLK_KP_6):
                 self.pressed_keys.add(event.key)
 
         elif event.type == SDL_KEYUP:
-            if self.index == 1 and event.key in (SDLK_a, SDLK_d, SDLK_s, SDLK_k, SDLK_l, SDLK_j, SDLK_u, SDLK_i, SDLK_o):
+            if self.index == 1 and event.key in (SDLK_w, SDLK_a, SDLK_d, SDLK_s, SDLK_k, SDLK_l, SDLK_j, SDLK_u, SDLK_i, SDLK_o):
                 self.pressed_keys.discard(event.key)
-            elif self.index == 2 and event.key in (SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN, SDLK_KP_2, SDLK_KP_3, SDLK_KP_1,SDLK_KP_4, SDLK_KP_5, SDLK_KP_6):
+            elif self.index == 2 and event.key in (SDLK_UP, SDLK_LEFT, SDLK_RIGHT, SDLK_DOWN, SDLK_KP_2, SDLK_KP_3, SDLK_KP_1,SDLK_KP_4, SDLK_KP_5, SDLK_KP_6):
                 self.pressed_keys.discard(event.key)
 
         self.state_machine.handle_state_event(('INPUT', event))
