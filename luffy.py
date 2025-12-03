@@ -514,12 +514,9 @@ class Luffy:
             self.state_machine.change_state(self.Knockdown)
         else:
             # 기본 넉백
-            if attacker.face_dir == 1:
-                self.x += 50
-            else:
-                self.x -= 50
+            knock_power = 150  # 넉백 속도
+            self.hit_knockback = knock_power if attacker.face_dir == 1 else -knock_power
 
-            # 기본 히트 모션
             self.state_machine.change_state(self.Hit)
 
         if self.hp <= 0:
@@ -1525,6 +1522,8 @@ class Hit:
         self.timer = 0
         self.boy.frame = 0
         self.boy.dir = 0  # 이동 중지
+        self.knockback_speed = self.boy.hit_knockback
+        self.knockback_decay = 70  # 점점 감소시키는 감속 값
 
     def exit(self, e=None):
         pass
@@ -1532,6 +1531,19 @@ class Hit:
     def do(self):
         dt = game_framework.frame_time
         self.timer += dt
+
+        # 부드러운 넉백 이동
+        self.boy.x += self.knockback_speed * dt
+
+        # 감속 처리
+        if self.knockback_speed > 0:
+            self.knockback_speed -= self.knockback_decay * dt
+            if self.knockback_speed < 0:
+                self.knockback_speed = 0
+        else:
+            self.knockback_speed += self.knockback_decay * dt
+            if self.knockback_speed > 0:
+                self.knockback_speed = 0
 
         if self.timer >= hit_duration:
             self.boy.state_machine.change_state(self.boy.IDLE)
