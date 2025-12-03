@@ -447,7 +447,7 @@ class Luffy:
 
         # 현재 상태가 공격/피격/넘어짐/승리포즈면 방향 고정
         if isinstance(self.state_machine.cur_state, (
-                Jump, Attack, Upattack, Downattack,
+                Dash, Jump, Attack, Upattack, Downattack,
                 SpecialAttack, JumpAttack, JumpDownAttack,
                 Hit, Knockdown, Winpose
         )):
