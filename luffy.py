@@ -515,9 +515,9 @@ class Luffy:
         else:
             # 기본 넉백
             if attacker.face_dir == 1:
-                self.x += 20
+                self.x += 50
             else:
-                self.x -= 20
+                self.x -= 50
 
             # 기본 히트 모션
             self.state_machine.change_state(self.Hit)
@@ -1511,9 +1511,9 @@ class SpecialAttack:
 # =========================================================
 # Hit (기본 맞는 모션)
 # =========================================================
-hit_duration = 1
+hit_duration = 0.5
 hit_frame_data = [
-    [108, 926, 42, 49],
+    [158, 926, 47, 42],
 ]
 
 class Hit:
