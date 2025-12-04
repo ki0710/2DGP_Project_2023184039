@@ -1,4 +1,5 @@
 from pico2d import load_image
+import common
 
 W, H = 1400, 900
 

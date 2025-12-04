@@ -1,5 +1,6 @@
 from pico2d import *
 
+import common
 import title_mode
 import game_framework
 import game_world
@@ -15,8 +16,6 @@ from floor import Floor_1, Floor_2, Floor_3, Floor_4, Floor_5
 from background import Background_1, Background_2, Background_3, Background_4, Background_5
 from background import Sky_1, Sky_2, Sky_3, Sky_4, Sky_5
 
-player1 = None
-player2 = None
 game_over = False
 winner = None
 end_time = 0
@@ -41,204 +40,186 @@ def handle_events():
             return
 
         if event.type == SDL_KEYDOWN or event.type == SDL_KEYUP:
-                player1.handle_event(event)
-                player2.handle_event(event)
+                common.player1.handle_event(event)
+                common.player2.handle_event(event)
 
 def open(*args):
-    global player1, player2, sky, background, floor
-
-    map_name = args[2] if args and len(args) > 0 else "village"
+    map_name = args[2] if args and len(args) > 0 else "colosseum"
 
     if map_name == "colosseum":
-        sky = Sky_1()
-        game_world.add_object(sky, 0)
-        background = Background_1()
-        game_world.add_object(background, 1)
-        floor = Floor_1()
-        game_world.add_object(floor, 2)
-        game_world.add_collision_pair('player1:floor', None, floor)
-        game_world.add_collision_pair('player2:floor', None, floor)
+        common.sky = Sky_1()
+        game_world.add_object(common.sky, 0)
+        common.background = Background_1()
+        game_world.add_object(common.background, 1)
+        common.floor = Floor_1()
+        game_world.add_object(common.floor, 2)
+        game_world.add_collision_pair('player1:floor', None, common.floor)
+        game_world.add_collision_pair('player2:floor', None, common.floor)
 
     elif map_name == "drum":
-        sky = Sky_2()
-        game_world.add_object(sky, 0)
-        background = Background_2()
-        game_world.add_object(background, 1)
-        floor = Floor_2()
-        game_world.add_object(floor, 2)
-        game_world.add_collision_pair('player1:floor', None, floor)
-        game_world.add_collision_pair('player2:floor', None, floor)
+        common.sky = Sky_2()
+        game_world.add_object(common.sky, 0)
+        common.background = Background_2()
+        game_world.add_object(common.background, 1)
+        common.floor = Floor_2()
+        game_world.add_object(common.floor, 2)
+        game_world.add_collision_pair('player1:floor', None, common.floor)
+        game_world.add_collision_pair('player2:floor', None, common.floor)
 
     elif map_name == "marinpord":
-        sky = Sky_3()
-        game_world.add_object(sky, 0)
-        background = Background_3()
-        game_world.add_object(background, 1)
-        floor = Floor_3()
-        game_world.add_object(floor, 2)
-        game_world.add_collision_pair('player1:floor', None, floor)
-        game_world.add_collision_pair('player2:floor', None, floor)
+        common.sky = Sky_3()
+        game_world.add_object(common.sky, 0)
+        common.background = Background_3()
+        game_world.add_object(common.background, 1)
+        common.floor = Floor_3()
+        game_world.add_object(common.floor, 2)
+        game_world.add_collision_pair('player1:floor', None, common.floor)
+        game_world.add_collision_pair('player2:floor', None, common.floor)
 
     elif map_name == "valley":
-        sky = Sky_4()
-        game_world.add_object(sky, 0)
-        background = Background_4()
-        game_world.add_object(background, 1)
-        floor = Floor_4()
-        game_world.add_object(floor, 2)
-        game_world.add_collision_pair('player1:floor', None, floor)
-        game_world.add_collision_pair('player2:floor', None, floor)
+        common.sky = Sky_4()
+        game_world.add_object(common.sky, 0)
+        common.background = Background_4()
+        game_world.add_object(common.background, 1)
+        common.floor = Floor_4()
+        game_world.add_object(common.floor, 2)
+        game_world.add_collision_pair('player1:floor', None, common.floor)
+        game_world.add_collision_pair('player2:floor', None, common.floor)
 
     elif map_name == "village":
-        sky = Sky_5()
-        game_world.add_object(sky, 0)
-        background = Background_5()
-        game_world.add_object(background, 1)
-        floor = Floor_5()
-        game_world.add_object(floor, 2)
-        game_world.add_collision_pair('player1:floor', None, floor)
-        game_world.add_collision_pair('player2:floor', None, floor)
+        common.sky = Sky_5()
+        game_world.add_object(common.sky, 0)
+        common.background = Background_5()
+        game_world.add_object(common.background, 1)
+        common.floor = Floor_5()
+        game_world.add_object(common.floor, 2)
+        game_world.add_collision_pair('player1:floor', None, common.floor)
+        game_world.add_collision_pair('player2:floor', None, common.floor)
 
     p1_char_name = args[0] if args and len(args) > 0 else "luffy"
     p2_char_name = args[1] if args and len(args) > 1 else "luffy"
 
     if p1_char_name == "luffy":
-        player1 = Luffy(index=1)
-        player1.x, player1.y = 300, 89
-        player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(player1, 2)
-        game_world.add_collision_pair('player1:player2', player1, None)
-        game_world.add_collision_pair('player1:floor', player1, None)
+        common.player1 = Luffy(index=1)
+        common.player1.face_dir = 1  # 오른쪽 (right)
+        game_world.add_object(common.player1, 2)
+        game_world.add_collision_pair('player1:player2', common.player1, None)
+        game_world.add_collision_pair('player1:floor', common.player1, None)
 
     elif p1_char_name == "zoro":
-        player1 = Luffy(index=1)
-        player1.x, player1.y = 300, 90
-        player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(player1, 2)
-        game_world.add_collision_pair('player1:player2', player1, None)
-        game_world.add_collision_pair('player1:floor', player1, None)
+        common.player1 = Luffy(index=1)
+        common.player1.face_dir = 1  # 오른쪽 (right)
+        game_world.add_object(common.player1, 2)
+        game_world.add_collision_pair('player1:player2', common.player1, None)
+        game_world.add_collision_pair('player1:floor', common.player1, None)
 
     elif p1_char_name == "sanji":
-        player1 = Luffy(index=1)
-        player1.x, player1.y = 300, 90
-        player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(player1, 1)
-        game_world.add_collision_pair('player1:player2', player1, None)
-        game_world.add_collision_pair('player1:floor', player1, None)
+        common.player1 = Luffy(index=1)
+        common.player1.face_dir = 1  # 오른쪽 (right)
+        game_world.add_object(common.player1, 1)
+        game_world.add_collision_pair('player1:player2', common.player1, None)
+        game_world.add_collision_pair('player1:floor', common.player1, None)
 
     elif p1_char_name == "usopp":
-        player1 = Luffy(index=1)
-        player1.x, player1.y = 300, 87
-        player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(player1, 2)
-        game_world.add_collision_pair('player1:player2', player1, None)
-        game_world.add_collision_pair('player1:floor', player1, None)
+        common.player1 = Luffy(index=1)
+        common.player1.face_dir = 1  # 오른쪽 (right)
+        game_world.add_object(common.player1, 2)
+        game_world.add_collision_pair('player1:player2', common.player1, None)
+        game_world.add_collision_pair('player1:floor', common.player1, None)
 
     elif p1_char_name == "naruto":
-        player1 = Luffy(index=1)
-        player1.x, player1.y = 300, 85
-        player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(player1, 2)
-        game_world.add_collision_pair('player1:player2', player1, None)
-        game_world.add_collision_pair('player1:floor', player1, None)
+        common.player1 = Luffy(index=1)
+        common.player1.face_dir = 1  # 오른쪽 (right)
+        game_world.add_object(common.player1, 2)
+        game_world.add_collision_pair('player1:player2', common.player1, None)
+        game_world.add_collision_pair('player1:floor', common.player1, None)
 
     elif p1_char_name == "naruto2":
-        player1 = Luffy(index=1)
-        player1.x, player1.y = 300, 93
-        player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(player1, 2)
-        game_world.add_collision_pair('player1:player2', player1, None)
-        game_world.add_collision_pair('player1:floor', player1, None)
+        common.player1 = Luffy(index=1)
+        common.player1.face_dir = 1  # 오른쪽 (right)
+        game_world.add_object(common.player1, 2)
+        game_world.add_collision_pair('player1:player2', common.player1, None)
+        game_world.add_collision_pair('player1:floor', common.player1, None)
 
     elif p1_char_name == "kakasi":
-        player1 = Luffy(index=1)
-        player1.x, player1.y = 300, 87
-        player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(player1, 2)
-        game_world.add_collision_pair('player1:player2', player1, None)
-        game_world.add_collision_pair('player1:floor', player1, None)
+        common.player1 = Luffy(index=1)
+        common.player1.face_dir = 1  # 오른쪽 (right)
+        game_world.add_object(common.player1, 2)
+        game_world.add_collision_pair('player1:player2', common.player1, None)
+        game_world.add_collision_pair('player1:floor', common.player1, None)
 
     elif p1_char_name == "gaara":
-        player1 = Luffy(index=1)
-        player1.x, player1.y = 300, 86
-        player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(player1, 2)
-        game_world.add_collision_pair('player1:player2', player1, None)
-        game_world.add_collision_pair('player1:floor', player1, None)
+        common.player1 = Luffy(index=1)
+        common.player1.face_dir = 1  # 오른쪽 (right)
+        game_world.add_object(common.player1, 2)
+        game_world.add_collision_pair('player1:player2', common.player1, None)
+        game_world.add_collision_pair('player1:floor', common.player1, None)
 
     if p2_char_name == "luffy":
-        player2 = Luffy(index=2)
-        player2.x, player2.y = 1000, 89
-        player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 2)
-        game_world.add_collision_pair('player1:player2', None, player2)
-        game_world.add_collision_pair('player2:floor', player2, None)
+        common.player2 = Luffy(index=2)
+        common.player2.face_dir = -1  # 왼쪽 (left)
+        game_world.add_object(common.player2, 2)
+        game_world.add_collision_pair('player1:player2', None, common.player2)
+        game_world.add_collision_pair('player2:floor', common.player2, None)
 
     elif p2_char_name == "zoro":
-        player2 = Luffy(index=2)
-        player2.x, player2.y = 1000, 90
-        player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 2)
-        game_world.add_collision_pair('player1:player2', None, player2)
-        game_world.add_collision_pair('player2:floor', player2, None)
+        common.player2 = Luffy(index=2)
+        common.player2.face_dir = -1  # 왼쪽 (left)
+        game_world.add_object(common.player2, 2)
+        game_world.add_collision_pair('player1:player2', None, common.player2)
+        game_world.add_collision_pair('player2:floor', common.player2, None)
 
     elif p2_char_name == "sanji":
-        player2 = Luffy(index=2)
-        player2.x, player2.y = 1000, 90
-        player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 2)
-        game_world.add_collision_pair('player1:player2', None, player2)
-        game_world.add_collision_pair('player2:floor', player2, None)
+        common.player2 = Luffy(index=2)
+        common.player2.face_dir = -1  # 왼쪽 (left)
+        game_world.add_object(common.player2, 2)
+        game_world.add_collision_pair('player1:player2', None, common.player2)
+        game_world.add_collision_pair('player2:floor', common.player2, None)
 
     elif p2_char_name == "usopp":
-        player2 = Luffy(index=2)
-        player2.x, player2.y = 1000, 87
-        player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 2)
-        game_world.add_collision_pair('player1:player2', None, player2)
-        game_world.add_collision_pair('player2:floor', player2, None)
+        common.player2 = Luffy(index=2)
+        common.player2.face_dir = -1  # 왼쪽 (left)
+        game_world.add_object(common.player2, 2)
+        game_world.add_collision_pair('player1:player2', None, common.player2)
+        game_world.add_collision_pair('player2:floor', common.player2, None)
 
     elif p2_char_name == "naruto":
-        player2 = Luffy(index=2)
-        player2.x, player2.y = 1000, 85
-        player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 2)
-        game_world.add_collision_pair('player1:player2', None, player2)
-        game_world.add_collision_pair('player2:floor', player2, None)
+        common.player2 = Luffy(index=2)
+        common.player2.face_dir = -1  # 왼쪽 (left)
+        game_world.add_object(common.player2, 2)
+        game_world.add_collision_pair('player1:player2', None, common.player2)
+        game_world.add_collision_pair('player2:floor', common.player2, None)
 
     elif p2_char_name == "naruto2":
-        player2 = Luffy(index=2)
-        player2.x, player2.y = 1000, 93
-        player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 2)
-        game_world.add_collision_pair('player1:player2', None, player2)
-        game_world.add_collision_pair('player2:floor', player2, None)
+        common.player2 = Luffy(index=2)
+        common.player2.face_dir = -1  # 왼쪽 (left)
+        game_world.add_object(common.player2, 2)
+        game_world.add_collision_pair('player1:player2', None, common.player2)
+        game_world.add_collision_pair('player2:floor', common.player2, None)
 
     elif p2_char_name == "kakasi":
-        player2 = Luffy(index=2)
-        player2.x, player2.y = 1000, 87
-        player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 2)
-        game_world.add_collision_pair('player1:player2', None, player2)
-        game_world.add_collision_pair('player2:floor', player2, None)
+        common.player2 = Luffy(index=2)
+        common.player2.face_dir = -1  # 왼쪽 (left)
+        game_world.add_object(common.player2, 2)
+        game_world.add_collision_pair('player1:player2', None, common.player2)
+        game_world.add_collision_pair('player2:floor', common.player2, None)
 
     elif p2_char_name == "gaara":
-        player2 = Luffy(index=2)
-        player2.x, player2.y = 1000, 86
-        player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 2)
-        game_world.add_collision_pair('player1:player2', None, player2)
-        game_world.add_collision_pair('player2:floor', player2, None)
+        common.player2 = Luffy(index=2)
+        common.player2.face_dir = -1  # 왼쪽 (left)
+        game_world.add_object(common.player2, 2)
+        game_world.add_collision_pair('player1:player2', None, common.player2)
+        game_world.add_collision_pair('player2:floor', common.player2, None)
 
     global start_phase
     start_phase = 0
-    player1.state_machine.change_state(player1.Startpose)
+    common.player1.state_machine.change_state(common.player1.Startpose)
 
 
 def init(*args):
-    game_world.add_collision_pair('player1:player2', player1, player2)
-    game_world.add_collision_pair('player1:floor', player1, floor)
-    game_world.add_collision_pair('player2:floor', player2, floor)
+    game_world.add_collision_pair('player1:player2', common.player1, common.player2)
+    game_world.add_collision_pair('player1:floor', common.player1, common.floor)
+    game_world.add_collision_pair('player2:floor', common.player2, common.floor)
     pass
 
 def finish():
@@ -252,16 +233,16 @@ def update():
         game_world.update()
 
         # 1P 모션 끝났는지 체크
-        if player1.start_pose_finished:
+        if common.player1.start_pose_finished:
             start_phase = 1
-            player2.state_machine.change_state(player2.Startpose)
+            common.player2.state_machine.change_state(common.player2.Startpose)
         return
 
     # 2P 시작 모션
     if start_phase == 1:
         game_world.update()
 
-        if player2.start_pose_finished:
+        if common.player2.start_pose_finished:
             start_phase = 2   # 이제 둘 다 끝남 → 게임 시작
         return
 
@@ -312,13 +293,13 @@ def notify_start_pose_done(index):
     # 1P 모션 끝 → 2P 모션 시작1
     if index == 1 and start_phase == 0:
         start_phase = 1
-        player2.state_machine.change_state(player2.Startpose)
+        common.player2.state_machine.change_state(common.player2.Startpose)
         return
 
     # 2P 모션 끝 → 게임 조작 가능
     if index == 2 and start_phase == 1:
         start_phase = 2
         # 둘을 Idle로 전환
-        player1.state_machine.change_state(player1.IDLE)
-        player2.state_machine.change_state(player2.IDLE)
+        common.player1.state_machine.change_state(common.player1.IDLE)
+        common.player2.state_machine.change_state(common.player2.IDLE)
         return

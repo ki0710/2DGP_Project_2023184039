@@ -9,7 +9,10 @@ from state_machine import StateMachine
 # =========================================================
 class Luffy:
     def __init__(self, index):
-        self.x, self.y = 400, 90
+        if index == 1:
+            self.x, self.y = 400, 90
+        else:
+            self.x, self.y = 1000, 90
         self.frame = 0
         self.face_dir = 1
         self.dir = 0
@@ -401,7 +404,7 @@ class Luffy:
     # 유틸 함수들
     # ----------------------------------------------------
     def _clamp_x_position(self):
-        self.x = max(30, min(1370, self.x))
+        self.x = clamp(30, self.x, 1370)
 
     def get_pushbox_world(self):
         ox, oy, w, h = self.pushbox
@@ -473,9 +476,9 @@ class Luffy:
         # 상대 플레이어 찾기
         other = None
         if self.index == 1:
-            other = play_mode.player2
+            other = play_mode.common.player2
         else:
-            other = play_mode.player1
+            other = play_mode.common.player1
 
         # 혹시 아직 로딩 전이면
         if other is None:
