@@ -551,7 +551,7 @@ class Luffy:
             print(f"Player {self.index} KO!")
 
             # 넉백 (공중에서 날아가기)
-            power_x = 350
+            power_x = 1000
             power_y = 400
 
             self.knockback_x = power_x if attacker.face_dir == 1 else -power_x
