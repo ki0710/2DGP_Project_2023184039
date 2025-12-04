@@ -312,13 +312,15 @@ class Luffy:
 
         # Pushbox
         if self.pushbox is not None:
-            draw_rectangle(*self.get_pushbox_world())
+            draw_rectangle(*self.get_pushbox_screen())
+
         # Hurtbox
         for hb in self.hurtboxes:
-            draw_rectangle(*self.get_world_box(hb, use_face_dir=False))
+            draw_rectangle(*self.world_to_screen_box(hb, use_face_dir=False))
+
         # Hitbox
         for hb in self.hitboxes:
-            draw_rectangle(*self.get_world_box(hb, use_face_dir=True))
+            draw_rectangle(*self.world_to_screen_box(hb, use_face_dir=True))
 
         # get_bb
         # draw_rectangle(*self.get_bb())
@@ -368,6 +370,32 @@ class Luffy:
         draw_rectangle(x - bar_width // 2, y - bar_height // 2,
                        x - bar_width // 2 + fill, y + bar_height // 2)
 
+    # push, hit, hurt box 위치 변환 함수
+    def get_pushbox_screen(self):
+        cx = play_mode.camera_x
+        s = play_mode.scale
+
+        l, b, r, t = self.get_pushbox_world()
+
+        sl = (l - cx) * s
+        sb = (b - play_mode.camera_y) * s
+        sr = (r - cx) * s
+        st = (t - play_mode.camera_y) * s
+
+        return (sl, sb, sr, st)
+
+    def world_to_screen_box(self, box, use_face_dir):
+        cx = play_mode.camera_x
+        s = play_mode.scale
+
+        l, b, r, t = self.get_world_box(box, use_face_dir)
+
+        sl = (l - cx) * s
+        sb = (b - play_mode.camera_y) * s
+        sr = (r - cx) * s
+        st = (t - play_mode.camera_y) * s
+
+        return (sl, sb, sr, st)
 
     def handle_event(self, event):
         # 키 입력 기록
@@ -527,7 +555,7 @@ class Luffy:
         # 넉다운인지 히트인지 구분
         if damage >= 20:
             # 슈퍼 넉다운
-            power_x = 1000
+            power_x = 1200
             power_y = 400
             self.knockback_x = power_x if attacker.face_dir == 1 else -power_x
             self.knockback_y = power_y
@@ -536,7 +564,7 @@ class Luffy:
             self.state_machine.change_state(self.Knockdown)
         elif damage >= 10 and damage < 20:
             # 넉다운
-            power_x = 350
+            power_x = 600
             power_y = 400
             self.knockback_x = power_x if attacker.face_dir == 1 else -power_x
             self.knockback_y = power_y
@@ -556,7 +584,7 @@ class Luffy:
             print(f"Player {self.index} KO!")
 
             # 넉백 (공중에서 날아가기)
-            power_x = 1000
+            power_x = 1200
             power_y = 400
 
             self.knockback_x = power_x if attacker.face_dir == 1 else -power_x
@@ -844,16 +872,21 @@ class Dash:
             self.boy.state_machine.change_state(self.boy.IDLE)
 
     def draw(self):
-        sx = int(self.boy.x - play_mode.camera_x)
-        sy = int(self.boy.y - play_mode.camera_y)
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
 
         frame_int = int(self.boy.frame)
+
         x, y, w, h = dash_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx, sy - 5, 100, 100)
+            self.boy.image.clip_draw(x, y, w, h, sx, sy - 5, 100*s, 100*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy - 5, 100, 100)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy - 5, 100*s, 100*s)
 
 
 # Guard
@@ -890,15 +923,21 @@ class Guard:
             self.boy.frame = 1
 
     def draw(self):
-        sx = int(self.boy.x - play_mode.camera_x)
-        sy = int(self.boy.y - play_mode.camera_y)
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
 
         frame_int = int(self.boy.frame)
+
         x, y, w, h = guard_frame_data[frame_int]
+
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx, sy - 7, 90, 90)
+            self.boy.image.clip_draw(x, y, w, h, sx, sy - 7, 90*s, 90*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy - 7, 90, 90)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy - 7, 90*s, 90*s)
 
 
 # Attack (지상 기본 공격)
@@ -957,8 +996,12 @@ class Attack:
             return
 
     def draw(self):
-        sx = int(self.boy.x - play_mode.camera_x)
-        sy = int(self.boy.y - play_mode.camera_y)
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
 
         frame_int = int(self.boy.frame)
         if frame_int >= 3:
@@ -966,9 +1009,9 @@ class Attack:
         x, y, w, h = attack_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx + 10, sy - 5, 100, 80)
+            self.boy.image.clip_draw(x, y, w, h, sx + 10, sy - 5, 100*s, 80*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx - 10, sy - 5, 100, 80)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx - 10, sy - 5, 100*s, 80*s)
 
 
 # Upattack (위 공격)
@@ -1035,18 +1078,23 @@ class Upattack:
             return
 
     def draw(self):
-        sx = int(self.boy.x - play_mode.camera_x)
-        sy = int(self.boy.y - play_mode.camera_y)
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
 
         frame_int = int(self.boy.frame)
+
         if frame_int >= 8:
             frame_int = 7
         x, y, w, h = Upattack_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx + 10, sy - 5, 100, 80)
+            self.boy.image.clip_draw(x, y, w, h, sx + 10, sy - 5, 100*s, 80*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx - 10, sy - 5, 100, 80)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx - 10, sy - 5, 100*s, 80*s)
 
 
 # Downattack (아래 공격)
@@ -1111,8 +1159,12 @@ class Downattack:
             return
 
     def draw(self):
-        sx = int(self.boy.x - play_mode.camera_x)
-        sy = int(self.boy.y - play_mode.camera_y)
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
 
         frame_int = int(self.boy.frame)
         if frame_int >= 7:
@@ -1120,9 +1172,9 @@ class Downattack:
         x, y, w, h = Downattack_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx + 10, sy - 5, 100, 80)
+            self.boy.image.clip_draw(x, y, w, h, sx + 10, sy - 5, 100*s, 80*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx - 10, sy - 5, 100, 80)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx - 10, sy - 5, 100*s, 80*s)
 
 
 # Attack2
@@ -1186,8 +1238,12 @@ class Attack2:
             return
 
     def draw(self):
-        sx = int(self.boy.x - play_mode.camera_x)
-        sy = int(self.boy.y - play_mode.camera_y)
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
 
         frame_int = int(self.boy.frame)
         if frame_int >= 6:
@@ -1195,9 +1251,9 @@ class Attack2:
         x, y, w, h = attack2_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx + 10, sy - 5, 100, 80)
+            self.boy.image.clip_draw(x, y, w, h, sx + 10, sy - 5, 100*s, 80*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx - 10, sy - 5, 100, 80)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx - 10, sy - 5, 100*s, 80*s)
 
 
 
@@ -1266,8 +1322,12 @@ class Attack3:
             return
 
     def draw(self):
-        sx = int(self.boy.x - play_mode.camera_x)
-        sy = int(self.boy.y - play_mode.camera_y)
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
 
         frame_int = int(self.boy.frame)
         if frame_int >= 8:
@@ -1275,9 +1335,9 @@ class Attack3:
         x, y, w, h = attack3_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx + 10, sy - 5, 100, 80)
+            self.boy.image.clip_draw(x, y, w, h, sx + 10, sy - 5, 100*s, 80*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx - 10, sy - 5, 100, 80)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx - 10, sy - 5, 100*s, 80*s)
 
 
 # Jump
@@ -1321,15 +1381,19 @@ class Jump:
             self.boy.state_machine.change_state(self.boy.IDLE)
 
     def draw(self):
-        sx = int(self.boy.x - play_mode.camera_x)
-        sy = int(self.boy.y - play_mode.camera_y)
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
 
         frame_int = int(self.boy.frame)
         x, y, w, h = jump_frame_data[frame_int]
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx, sy, 80, 95)
+            self.boy.image.clip_draw(x, y, w, h, sx, sy, 80*s, 95*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy, 80, 95)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy, 80*s, 95*s)
 
 
 # JumpAttack (점프 공격)
@@ -1400,20 +1464,22 @@ class JumpAttack:
             return
 
     def draw(self):
-        sx = int(self.boy.x - play_mode.camera_x)
-        sy = int(self.boy.y - play_mode.camera_y)
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
 
         frame_int = int(self.boy.frame)
         if frame_int >= jump_attack_frames_per_action:
             frame_int = jump_attack_frames_per_action - 1
         x, y, w, h = jump_attack_frame_data[frame_int]
 
-        scale_w, scale_h = 100, 200
-
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx, sy - 50, scale_w, scale_h)
+            self.boy.image.clip_draw(x, y, w, h, sx, sy - 50, 100*s, 200*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy - 50, scale_w, scale_h)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy - 50, 100*s, 200*s)
 
 
 # JumpDownAttack (점프 아래 공격)
@@ -1472,8 +1538,12 @@ class JumpDownAttack:
                 self.boy.hitboxes.append(hb)
 
     def draw(self):
-        sx = int(self.boy.x - play_mode.camera_x)
-        sy = int(self.boy.y - play_mode.camera_y)
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
 
         frame_int = int(self.boy.frame)
         if frame_int >= jump_down_attack_frames_per_action:
@@ -1481,12 +1551,10 @@ class JumpDownAttack:
 
         x, y, w, h = jump_down_attack_frame_data[frame_int]
 
-        scale_w, scale_h = 120, 125
-
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx, sy, scale_w, scale_h)
+            self.boy.image.clip_draw(x, y, w, h, sx, sy, 120*s, 125*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy, scale_w, scale_h)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy, 120*s, 125*s)
 
 
 # Special Attack
@@ -1574,8 +1642,12 @@ class SpecialAttack:
             return
 
     def draw(self):
-        sx = int(self.boy.x - play_mode.camera_x)
-        sy = int(self.boy.y - play_mode.camera_y)
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
 
         frame_int = int(self.boy.frame)
         if frame_int >= 13:
@@ -1584,14 +1656,14 @@ class SpecialAttack:
 
         if self.boy.face_dir == 1:
             if self.boy.frame >= 8:
-                self.boy.image.clip_draw(x, y, w, h, sx + 100, sy - 5, 200, 80)
+                self.boy.image.clip_draw(x, y, w, h, sx + 100, sy - 5, 200*s, 80*s)
             else:
-                self.boy.image.clip_draw(x, y, w, h, sx, sy - 5, 200, 80)
+                self.boy.image.clip_draw(x, y, w, h, sx, sy - 5, 200*s, 80*s)
         else:
             if self.boy.frame >= 8:
-                self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx - 100, sy - 5, 200, 80)
+                self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx - 100, sy - 5, 200*s, 80*s)
             else:
-                self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy - 5, 200, 80)
+                self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy - 5, 200*s, 80*s)
 
 
 
@@ -1639,16 +1711,19 @@ class Hit:
             self.boy.state_machine.change_state(self.boy.IDLE)
 
     def draw(self):
-        sx = int(self.boy.x - play_mode.camera_x)
-        sy = int(self.boy.y - play_mode.camera_y)
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
 
         x, y, w, h = hit_frame_data[0]
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx, sy - 10, 90, 80)
+            self.boy.image.clip_draw(x, y, w, h, sx, sy - 10, 90*s, 80*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy - 10, 90, 80
-            )
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy - 10, 90*s, 80*s)
 
 
 
@@ -1708,8 +1783,12 @@ class Knockdown:
                 self.boy.state_machine.change_state(self.boy.Standup)
 
     def draw(self):
-        sx = int(self.boy.x - play_mode.camera_x)
-        sy = int(self.boy.y - play_mode.camera_y)
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
 
         frame_int = int(self.boy.frame)
         if frame_int >= len(knockdown_frame_data):
@@ -1718,9 +1797,9 @@ class Knockdown:
         x, y, w, h = knockdown_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx, sy - 30, 100, 60)
+            self.boy.image.clip_draw(x, y, w, h, sx, sy - 30, 100*s, 60*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h',sx, sy - 30, 100, 60)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h',sx, sy - 30, 100*s, 60*s)
 
 
 # =========================================================
@@ -1762,8 +1841,12 @@ class Standup:
                 self.boy.state_machine.change_state(self.boy.IDLE)
 
     def draw(self):
-        sx = int(self.boy.x - play_mode.camera_x)
-        sy = int(self.boy.y - play_mode.camera_y)
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
 
         frame_int = int(self.boy.frame)
         if self.boy.frame >= 4:
@@ -1771,9 +1854,9 @@ class Standup:
         x, y, w, h = standup_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx, sy - 10, 90, 70)
+            self.boy.image.clip_draw(x, y, w, h, sx, sy - 10, 90*s, 70*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy - 10, 90, 70)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy - 10, 90*s, 70*s)
 
 # 승리 포즈
 win_time_per_action = 1
@@ -1808,8 +1891,12 @@ class Winpose:
             self.boy.frame = 3  # 마지막 프레임에서 고정
 
     def draw(self):
-        sx = int(self.boy.x - play_mode.camera_x)
-        sy = int(self.boy.y - play_mode.camera_y)
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
 
         frame_int = int(self.boy.frame)
         if frame_int >= 4:
@@ -1817,7 +1904,7 @@ class Winpose:
 
         x, y, w, h = win_frame_data[frame_int]
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx, sy-5, 90, 85)
+            self.boy.image.clip_draw(x, y, w, h, sx, sy-5, 90*s, 85*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy-5, 90, 85)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy-5, 90*s, 85*s)
 
