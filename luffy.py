@@ -46,7 +46,7 @@ class Luffy:
 
         # 점프 관련 변수
         self.jump_velocity = 0.0
-        self.jump_speed = 700
+        self.jump_speed = 800
         self.gravity = 2000
         self.jump_count = 2
         self.is_jumping = False
