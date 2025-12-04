@@ -1,4 +1,5 @@
 from pico2d import *
+import play_mode
 
 
 class Floor_1:
@@ -7,7 +8,10 @@ class Floor_1:
         self.TOP_Y = 50
 
     def draw(self):
-        self.image.draw(700, 30, 1500, 60)
+        cx = int(play_mode.camera_x)
+        s = play_mode.scale
+
+        self.image.draw((700 - cx) * s, 30 * s, 1500 * s, 60 * s)
         # draw_rectangle(*self.get_bb())
 
     def update(self):
@@ -31,7 +35,10 @@ class Floor_2:
         self.TOP_Y = 50
 
     def draw(self):
-        self.image.draw(700, 30, 1500, 60)
+        cx = int(play_mode.camera_x)
+        s = play_mode.scale
+
+        self.image.draw((700 - cx) * s, 30 * s, 1500 * s, 60 * s)
         # draw_rectangle(*self.get_bb())
 
     def update(self):
@@ -55,7 +62,10 @@ class Floor_3:
         self.TOP_Y = 50
 
     def draw(self):
-        self.image.draw(700, 30, 1500, 60)
+        cx = int(play_mode.camera_x)
+        s = play_mode.scale
+
+        self.image.draw((700 - cx) * s, 30 * s, 1500 * s, 60 * s)
         # draw_rectangle(*self.get_bb())
 
     def update(self):
@@ -79,7 +89,10 @@ class Floor_4:
         self.TOP_Y = 50
 
     def draw(self):
-        self.image.draw(700, 30, 1500, 60)
+        cx = int(play_mode.camera_x)
+        s = play_mode.scale
+
+        self.image.draw((700 - cx) * s, 30 * s, 1500 * s, 60 * s)
         # draw_rectangle(*self.get_bb())
 
     def update(self):
@@ -103,7 +116,10 @@ class Floor_5:
         self.TOP_Y = 50
 
     def draw(self):
-        self.image.draw(700, 30, 1500, 60)
+        cx = int(play_mode.camera_x)
+        s = play_mode.scale
+
+        self.image.draw((700 - cx) * s, 30 * s, 1500 * s, 60 * s)
         # draw_rectangle(*self.get_bb())
 
     def update(self):

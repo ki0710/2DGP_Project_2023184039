@@ -14,7 +14,7 @@ from kakasi import Kakasi
 from gaara import Gaara
 from floor import Floor_1, Floor_2, Floor_3, Floor_4, Floor_5
 from background import Background_1, Background_2, Background_3, Background_4, Background_5
-from background import Sky_1, Sky_2, Sky_3, Sky_4, Sky_5
+from background import Sky_1, Sky_2, Sky_3, Sky_4, Sky_5, W, H
 
 game_over = False
 winner = None
@@ -23,6 +23,14 @@ end_time = 0
 start_phase = 0   # 0 = 1P 시작모션, 1 = 2P 시작모션, 2 = 조작 가능
 start_motion_done_1p = False
 start_motion_done_2p = False
+
+# 카메라
+camera_x = 0
+camera_y = 0
+
+# 줌
+scale = 1.0      # 기본
+max_zoom_in = 3   # 가장 가까울 때 3배
 
 
 def handle_events():
@@ -226,7 +234,7 @@ def finish():
     game_world.clear()
 
 def update():
-    global start_phase, game_over, end_time
+    global start_phase, game_over, end_time, camera_x, camera_y, scale, max_zoom_in
 
     # 1P 시작 모션
     if start_phase == 0:
@@ -259,7 +267,38 @@ def update():
     game_world.update()
     game_world.handle_collisions()
 
+    # 1) 실제 월드 중심 계산
+    center_x = (common.player1.x + common.player2.x) / 2
+    center_y = (common.player1.y + common.player2.y) / 2
 
+    # 2) 타겟 카메라
+    desired_camera_x = center_x - (W / (2 * scale))
+    desired_camera_y = center_y - (H / (2 * scale))
+
+    # 부드럽게 따라오기
+    camera_x += (desired_camera_x - camera_x) * 0.15
+    camera_y = 0
+
+    # ---------------- ZOOM 계산 ----------------
+    p1 = common.player1
+    p2 = common.player2
+
+    # 두 캐릭터 사이 거리
+    distance = abs(p1.x - p2.x)
+
+    # 거리 기준값
+    distance_max = 1000  # 멀리 떨어졌을 때 거리
+    distance_min = 150  # 매우 가까운 거리
+
+    # 0~1 로 정규화
+    t = (distance - distance_min) / (distance_max - distance_min)
+    t = max(0.0, min(1.0, t))  # clamp
+
+    # 거리 줄수록 확대(가까울 때 = 3배)
+    target_scale = max_zoom_in - (max_zoom_in - 1.0) * t
+
+    # 부드럽게 보간
+    scale += (target_scale - scale) * 0.12
 
 
 def draw():
