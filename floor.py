@@ -1,7 +1,6 @@
 from pico2d import *
 import play_mode
 
-
 class Floor_1:
     def __init__(self):
         self.image = load_image('floor_colosseum.png')
@@ -11,7 +10,7 @@ class Floor_1:
         cx = int(play_mode.camera_x)
         s = play_mode.scale
 
-        self.image.draw((700 - cx) * s, 40 * s, 1400 * s, 80 * s)
+        self.image.draw((750 - cx) * s, 40 * s, 1500 * s, 80 * s)
         # draw_rectangle(*self.get_bb())
 
     def update(self):

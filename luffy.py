@@ -302,6 +302,7 @@ class Luffy:
 
         # 위치 보정
         self._clamp_x_position()
+
         if not self.is_jumping and not self.is_knockback:
             self.y = self.base_y
 

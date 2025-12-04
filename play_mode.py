@@ -234,11 +234,12 @@ def finish():
     game_world.clear()
 
 def update():
-    global start_phase, game_over, end_time, camera_x, camera_y, scale, max_zoom_in
+    global start_phase, game_over, end_time
 
     # 1P 시작 모션
     if start_phase == 0:
         game_world.update()
+        update_camera_zoom()
 
         # 1P 모션 끝났는지 체크
         if common.player1.start_pose_finished:
@@ -249,6 +250,7 @@ def update():
     # 2P 시작 모션
     if start_phase == 1:
         game_world.update()
+        update_camera_zoom()
 
         if common.player2.start_pose_finished:
             start_phase = 2   # 이제 둘 다 끝남 → 게임 시작
@@ -266,46 +268,7 @@ def update():
     # 정상 게임 진행
     game_world.update()
     game_world.handle_collisions()
-
-    # 1) 실제 월드 중심 계산
-    center_x = (common.player1.x + common.player2.x) / 2
-    center_y = (common.player1.y + common.player2.y) / 2
-
-    # 2) 타겟 카메라
-    desired_camera_x = center_x - (W / (2 * scale))
-    desired_camera_y = center_y - (H / (2 * scale))
-
-    # 부드럽게 따라오기
-    camera_x += (desired_camera_x - camera_x) * 0.15
-    camera_y = 0
-
-    # ---------------- ZOOM 계산 ----------------
-    p1 = common.player1
-    p2 = common.player2
-
-    # 두 캐릭터 사이 거리
-    distance = abs(p1.x - p2.x)
-
-    # 거리 기준값
-    distance_max = 1000  # 멀리 떨어졌을 때 거리
-    distance_min = 150  # 매우 가까운 거리
-
-    # 0~1 로 정규화
-    t = (distance - distance_min) / (distance_max - distance_min)
-    t = max(0.0, min(1.0, t))  # clamp
-
-    fixed_scale = 2.3
-
-    if distance < 320:
-        # 가까우면 줌을 더 하지 않고 고정
-        target_scale = fixed_scale
-    else:
-        # 멀어지면 원래 방식으로(scale 1~3 사이)
-        target_scale = max_zoom_in - (max_zoom_in - 1.0) * t
-
-    # 부드럽게 보간
-    scale += (target_scale - scale) * 0.12
-
+    update_camera_zoom()
 
 def draw():
     clear_canvas()
@@ -348,3 +311,63 @@ def notify_start_pose_done(index):
         common.player1.state_machine.change_state(common.player1.IDLE)
         common.player2.state_machine.change_state(common.player2.IDLE)
         return
+
+def update_camera_zoom():
+    global camera_x, camera_y, scale, max_zoom_in
+
+    p1 = common.player1
+    p2 = common.player2
+
+    # 실제 월드 중심 계산
+    if start_phase == 0:
+        # 1P 연출
+        center_x = p1.x
+
+    elif start_phase == 1:
+        # 2P 연출
+        center_x = p2.x
+
+    else:
+        # 두 캐릭터 중간점
+        center_x = (p1.x + p2.x) / 2
+
+    # 타겟 카메라
+    # 1) 카메라 위치 계산
+    desired_camera_x = center_x - (W / (2 * scale))
+
+    # 2) 배경 범위 읽기
+    bg_w = common.background.image.w
+
+    # 3) 카메라 범위 제한 (Zoom 고려)
+    max_camera_x = (bg_w) - ((W - 1) / scale)
+
+    # 4) Clamp
+    desired_camera_x = (max(0, min(desired_camera_x, max_camera_x)))
+
+    # 5) 부드럽게 따라가기
+    camera_x += (desired_camera_x - camera_x) * 0.15
+    camera_y = 0
+
+    # ---------------- ZOOM 계산 ----------------
+    # 두 캐릭터 사이 거리
+    distance = abs(p1.x - p2.x)
+
+    # 거리 기준값
+    distance_max = 1200  # 멀리 떨어졌을 때 거리
+    distance_min = 150  # 매우 가까운 거리
+
+    # 0~1 로 정규화
+    t = (distance - distance_min) / (distance_max - distance_min)
+    t = max(0.0, min(1.0, t))  # clamp
+
+    fixed_scale = 2.3
+
+    if distance < 320:
+        # 가까우면 줌을 더 하지 않고 고정
+        target_scale = fixed_scale
+    else:
+        # 멀어지면 원래 방식으로(scale 1~3 사이)
+        target_scale = max_zoom_in - (max_zoom_in - 1.0) * t
+
+    # 부드럽게 보간
+    scale += (target_scale - scale) * 0.12
