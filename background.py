@@ -51,3 +51,55 @@ class Background_5:
 
     def update(self):
         pass
+
+
+# sky
+class Sky_1:
+    def __init__(self):
+        self.image = load_image('sky_colosseum.png')
+
+    def draw(self):
+        self.image.draw(W // 2, H // 2)
+
+    def update(self):
+        pass
+
+class Sky_2:
+    def __init__(self):
+        self.image = load_image('sky_drum.png')
+
+    def draw(self):
+        self.image.draw(W // 2, H // 2)
+
+    def update(self):
+        pass
+
+class Sky_3:
+    def __init__(self):
+        self.image = load_image('sky_marinpord.png')
+
+    def draw(self):
+        self.image.draw(W // 2, H // 2)
+
+    def update(self):
+        pass
+
+class Sky_4:
+    def __init__(self):
+        self.image = load_image('sky_valley.png')
+
+    def draw(self):
+        self.image.draw(W // 2, H // 2)
+
+    def update(self):
+        pass
+
+class Sky_5:
+    def __init__(self):
+        self.image = load_image('sky_village.png')
+
+    def draw(self):
+        self.image.draw(W // 2, H // 2)
+
+    def update(self):
+        pass

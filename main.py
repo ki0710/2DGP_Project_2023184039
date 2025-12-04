@@ -1,5 +1,5 @@
 from pico2d import *
-import title_mode as start_mode
+import play_mode as start_mode
 import game_framework
 
 W, H = 1400, 900

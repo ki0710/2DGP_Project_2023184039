@@ -7,7 +7,7 @@ class Floor_1:
         self.TOP_Y = 50
 
     def draw(self):
-        self.image.draw(700, 30)
+        self.image.draw(700, 30, 1500, 60)
         draw_rectangle(*self.get_bb())
 
     def update(self):
@@ -31,7 +31,7 @@ class Floor_2:
         self.TOP_Y = 50
 
     def draw(self):
-        self.image.draw(700, 30)
+        self.image.draw(700, 30, 1500, 60)
         draw_rectangle(*self.get_bb())
 
     def update(self):
@@ -55,7 +55,7 @@ class Floor_3:
         self.TOP_Y = 50
 
     def draw(self):
-        self.image.draw(700, 30)
+        self.image.draw(700, 30, 1500, 60)
         draw_rectangle(*self.get_bb())
 
     def update(self):
@@ -79,7 +79,7 @@ class Floor_4:
         self.TOP_Y = 50
 
     def draw(self):
-        self.image.draw(700, 30)
+        self.image.draw(700, 30, 1500, 60)
         draw_rectangle(*self.get_bb())
 
     def update(self):
@@ -103,7 +103,7 @@ class Floor_5:
         self.TOP_Y = 50
 
     def draw(self):
-        self.image.draw(700, 30)
+        self.image.draw(700, 30, 1500, 60)
         draw_rectangle(*self.get_bb())
 
     def update(self):

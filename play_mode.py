@@ -13,6 +13,7 @@ from kakasi import Kakasi
 from gaara import Gaara
 from floor import Floor_1, Floor_2, Floor_3, Floor_4, Floor_5
 from background import Background_1, Background_2, Background_3, Background_4, Background_5
+from background import Sky_1, Sky_2, Sky_3, Sky_4, Sky_5
 
 player1 = None
 player2 = None
@@ -44,47 +45,57 @@ def handle_events():
                 player2.handle_event(event)
 
 def open(*args):
-    global player1, player2, background, floor
+    global player1, player2, sky, background, floor
 
-    map_name = args[2] if args and len(args) > 0 else "valley"
+    map_name = args[2] if args and len(args) > 0 else "village"
 
     if map_name == "colosseum":
+        sky = Sky_1()
+        game_world.add_object(sky, 0)
         background = Background_1()
-        game_world.add_object(background, 0)
+        game_world.add_object(background, 1)
         floor = Floor_1()
-        game_world.add_object(floor, 1)
+        game_world.add_object(floor, 2)
         game_world.add_collision_pair('player1:floor', None, floor)
         game_world.add_collision_pair('player2:floor', None, floor)
 
     elif map_name == "drum":
+        sky = Sky_2()
+        game_world.add_object(sky, 0)
         background = Background_2()
-        game_world.add_object(background, 0)
+        game_world.add_object(background, 1)
         floor = Floor_2()
-        game_world.add_object(floor, 1)
+        game_world.add_object(floor, 2)
         game_world.add_collision_pair('player1:floor', None, floor)
         game_world.add_collision_pair('player2:floor', None, floor)
 
     elif map_name == "marinpord":
+        sky = Sky_3()
+        game_world.add_object(sky, 0)
         background = Background_3()
-        game_world.add_object(background, 0)
+        game_world.add_object(background, 1)
         floor = Floor_3()
-        game_world.add_object(floor, 1)
+        game_world.add_object(floor, 2)
         game_world.add_collision_pair('player1:floor', None, floor)
         game_world.add_collision_pair('player2:floor', None, floor)
 
     elif map_name == "valley":
+        sky = Sky_4()
+        game_world.add_object(sky, 0)
         background = Background_4()
-        game_world.add_object(background, 0)
+        game_world.add_object(background, 1)
         floor = Floor_4()
-        game_world.add_object(floor, 1)
+        game_world.add_object(floor, 2)
         game_world.add_collision_pair('player1:floor', None, floor)
         game_world.add_collision_pair('player2:floor', None, floor)
 
     elif map_name == "village":
+        sky = Sky_5()
+        game_world.add_object(sky, 0)
         background = Background_5()
-        game_world.add_object(background, 0)
+        game_world.add_object(background, 1)
         floor = Floor_5()
-        game_world.add_object(floor, 1)
+        game_world.add_object(floor, 2)
         game_world.add_collision_pair('player1:floor', None, floor)
         game_world.add_collision_pair('player2:floor', None, floor)
 
@@ -95,7 +106,7 @@ def open(*args):
         player1 = Luffy(index=1)
         player1.x, player1.y = 300, 89
         player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(player1, 1)
+        game_world.add_object(player1, 2)
         game_world.add_collision_pair('player1:player2', player1, None)
         game_world.add_collision_pair('player1:floor', player1, None)
 
@@ -103,7 +114,7 @@ def open(*args):
         player1 = Luffy(index=1)
         player1.x, player1.y = 300, 90
         player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(player1, 1)
+        game_world.add_object(player1, 2)
         game_world.add_collision_pair('player1:player2', player1, None)
         game_world.add_collision_pair('player1:floor', player1, None)
 
@@ -119,7 +130,7 @@ def open(*args):
         player1 = Luffy(index=1)
         player1.x, player1.y = 300, 87
         player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(player1, 1)
+        game_world.add_object(player1, 2)
         game_world.add_collision_pair('player1:player2', player1, None)
         game_world.add_collision_pair('player1:floor', player1, None)
 
@@ -127,7 +138,7 @@ def open(*args):
         player1 = Luffy(index=1)
         player1.x, player1.y = 300, 85
         player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(player1, 1)
+        game_world.add_object(player1, 2)
         game_world.add_collision_pair('player1:player2', player1, None)
         game_world.add_collision_pair('player1:floor', player1, None)
 
@@ -135,7 +146,7 @@ def open(*args):
         player1 = Luffy(index=1)
         player1.x, player1.y = 300, 93
         player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(player1, 1)
+        game_world.add_object(player1, 2)
         game_world.add_collision_pair('player1:player2', player1, None)
         game_world.add_collision_pair('player1:floor', player1, None)
 
@@ -143,7 +154,7 @@ def open(*args):
         player1 = Luffy(index=1)
         player1.x, player1.y = 300, 87
         player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(player1, 1)
+        game_world.add_object(player1, 2)
         game_world.add_collision_pair('player1:player2', player1, None)
         game_world.add_collision_pair('player1:floor', player1, None)
 
@@ -151,7 +162,7 @@ def open(*args):
         player1 = Luffy(index=1)
         player1.x, player1.y = 300, 86
         player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(player1, 1)
+        game_world.add_object(player1, 2)
         game_world.add_collision_pair('player1:player2', player1, None)
         game_world.add_collision_pair('player1:floor', player1, None)
 
@@ -159,7 +170,7 @@ def open(*args):
         player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 89
         player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 1)
+        game_world.add_object(player2, 2)
         game_world.add_collision_pair('player1:player2', None, player2)
         game_world.add_collision_pair('player2:floor', player2, None)
 
@@ -167,7 +178,7 @@ def open(*args):
         player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 90
         player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 1)
+        game_world.add_object(player2, 2)
         game_world.add_collision_pair('player1:player2', None, player2)
         game_world.add_collision_pair('player2:floor', player2, None)
 
@@ -175,7 +186,7 @@ def open(*args):
         player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 90
         player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 1)
+        game_world.add_object(player2, 2)
         game_world.add_collision_pair('player1:player2', None, player2)
         game_world.add_collision_pair('player2:floor', player2, None)
 
@@ -183,7 +194,7 @@ def open(*args):
         player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 87
         player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 1)
+        game_world.add_object(player2, 2)
         game_world.add_collision_pair('player1:player2', None, player2)
         game_world.add_collision_pair('player2:floor', player2, None)
 
@@ -191,7 +202,7 @@ def open(*args):
         player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 85
         player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 1)
+        game_world.add_object(player2, 2)
         game_world.add_collision_pair('player1:player2', None, player2)
         game_world.add_collision_pair('player2:floor', player2, None)
 
@@ -199,7 +210,7 @@ def open(*args):
         player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 93
         player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 1)
+        game_world.add_object(player2, 2)
         game_world.add_collision_pair('player1:player2', None, player2)
         game_world.add_collision_pair('player2:floor', player2, None)
 
@@ -207,7 +218,7 @@ def open(*args):
         player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 87
         player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 1)
+        game_world.add_object(player2, 2)
         game_world.add_collision_pair('player1:player2', None, player2)
         game_world.add_collision_pair('player2:floor', player2, None)
 
@@ -215,7 +226,7 @@ def open(*args):
         player2 = Luffy(index=2)
         player2.x, player2.y = 1000, 86
         player2.face_dir = -1  # 왼쪽 (left)
-        game_world.add_object(player2, 1)
+        game_world.add_object(player2, 2)
         game_world.add_collision_pair('player1:player2', None, player2)
         game_world.add_collision_pair('player2:floor', player2, None)
 
