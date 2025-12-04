@@ -310,14 +310,14 @@ class Luffy:
     def draw(self):
         self.state_machine.draw()
 
-        # Pushbox
-        if self.pushbox is not None:
-            draw_rectangle(*self.get_pushbox_screen())
-
-        # Hurtbox
-        for hb in self.hurtboxes:
-            draw_rectangle(*self.world_to_screen_box(hb, use_face_dir=False))
-
+        # # Pushbox
+        # if self.pushbox is not None:
+        #     draw_rectangle(*self.get_pushbox_screen())
+        #
+        # # Hurtbox
+        # for hb in self.hurtboxes:
+        #     draw_rectangle(*self.world_to_screen_box(hb, use_face_dir=False))
+        #
         # Hitbox
         for hb in self.hitboxes:
             draw_rectangle(*self.world_to_screen_box(hb, use_face_dir=True))
@@ -373,27 +373,29 @@ class Luffy:
     # push, hit, hurt box 위치 변환 함수
     def get_pushbox_screen(self):
         cx = play_mode.camera_x
+        cy = play_mode.camera_y
         s = play_mode.scale
 
         l, b, r, t = self.get_pushbox_world()
 
         sl = (l - cx) * s
-        sb = (b - play_mode.camera_y) * s
+        sb = (b - cy) * s
         sr = (r - cx) * s
-        st = (t - play_mode.camera_y) * s
+        st = (t - cy) * s
 
         return (sl, sb, sr, st)
 
     def world_to_screen_box(self, box, use_face_dir):
         cx = play_mode.camera_x
+        cy = play_mode.camera_y
         s = play_mode.scale
 
         l, b, r, t = self.get_world_box(box, use_face_dir)
 
         sl = (l - cx) * s
-        sb = (b - play_mode.camera_y) * s
+        sb = (b - cy) * s
         sr = (r - cx) * s
-        st = (t - play_mode.camera_y) * s
+        st = (t - cy) * s
 
         return (sl, sb, sr, st)
 

@@ -10,10 +10,11 @@ class Background_1:
 
     def draw(self):
         cx = int(play_mode.camera_x)
+        cy = int(play_mode.camera_y)
         s = play_mode.scale
         visible_w = int(W / s)
         visible_h = int(H / s)
-        cy = 0
+
 
         self.image.clip_draw_to_origin( cx, cy, visible_w, visible_h, 0, 0,W, H)
 
@@ -28,10 +29,10 @@ class Background_2:
 
     def draw(self):
         cx = int(play_mode.camera_x)
+        cy = int(play_mode.camera_y)
         s = play_mode.scale
         visible_w = int(W / s)
         visible_h = int(H / s)
-        cy = 0
 
         self.image.clip_draw_to_origin(cx, cy, visible_w, visible_h, 0, 0, W, H)
 
@@ -46,10 +47,10 @@ class Background_3:
 
     def draw(self):
         cx = int(play_mode.camera_x)
+        cy = int(play_mode.camera_y)
         s = play_mode.scale
         visible_w = int(W / s)
         visible_h = int(H / s)
-        cy = 0
 
         self.image.clip_draw_to_origin(cx, cy, visible_w, visible_h, 0, 0, W, H)
 
@@ -64,10 +65,10 @@ class Background_4:
 
     def draw(self):
         cx = int(play_mode.camera_x)
+        cy = int(play_mode.camera_y)
         s = play_mode.scale
         visible_w = int(W / s)
         visible_h = int(H / s)
-        cy = 0
 
         self.image.clip_draw_to_origin(cx, cy, visible_w, visible_h, 0, 0, W, H)
 
@@ -82,10 +83,10 @@ class Background_5:
 
     def draw(self):
         cx = int(play_mode.camera_x)
+        cy = int(play_mode.camera_y)
         s = play_mode.scale
         visible_w = int(W / s)
         visible_h = int(H / s)
-        cy = 0
 
         self.image.clip_draw_to_origin(cx, cy, visible_w, visible_h, 0, 0, W, H)
 

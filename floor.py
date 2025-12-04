@@ -8,9 +8,10 @@ class Floor_1:
 
     def draw(self):
         cx = int(play_mode.camera_x)
+        cy = int(play_mode.camera_y)
         s = play_mode.scale
 
-        self.image.draw((750 - cx) * s, 40 * s, 1500 * s, 80 * s)
+        self.image.draw((750 - cx) * s, (30 - cy) * s, 1500 * s, 60 * s)
         # draw_rectangle(*self.get_bb())
 
     def update(self):
@@ -35,9 +36,10 @@ class Floor_2:
 
     def draw(self):
         cx = int(play_mode.camera_x)
+        cy = int(play_mode.camera_y)
         s = play_mode.scale
 
-        self.image.draw((750 - cx) * s, 30 * s, 1500 * s, 60 * s)
+        self.image.draw((750 - cx) * s, (30 - cy) * s, 1500 * s, 60 * s)
         # draw_rectangle(*self.get_bb())
 
     def update(self):
@@ -62,9 +64,10 @@ class Floor_3:
 
     def draw(self):
         cx = int(play_mode.camera_x)
+        cy = int(play_mode.camera_y)
         s = play_mode.scale
 
-        self.image.draw((750 - cx) * s, 30 * s, 1500 * s, 60 * s)
+        self.image.draw((750 - cx) * s, (30 - cy) * s, 1500 * s, 60 * s)
         # draw_rectangle(*self.get_bb())
 
     def update(self):
@@ -89,9 +92,10 @@ class Floor_4:
 
     def draw(self):
         cx = int(play_mode.camera_x)
+        cy = int(play_mode.camera_y)
         s = play_mode.scale
 
-        self.image.draw((750 - cx) * s, 30 * s, 1500 * s, 60 * s)
+        self.image.draw((750 - cx) * s, (30 - cy) * s, 1500 * s, 60 * s)
         # draw_rectangle(*self.get_bb())
 
     def update(self):

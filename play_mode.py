@@ -30,7 +30,7 @@ camera_y = 0
 
 # 줌
 scale = 1.0
-max_zoom_in = 2.5
+max_zoom_in = 2.8
 
 
 def handle_events():
@@ -322,35 +322,43 @@ def update_camera_zoom():
     if start_phase == 0:
         # 1P 연출
         center_x = p1.x
+        center_y = 0
 
     elif start_phase == 1:
         # 2P 연출
         center_x = p2.x
+        center_y = 0
 
     else:
         # 두 캐릭터 중간점
         center_x = (p1.x + p2.x) / 2
+        center_y = (p1.y + p2.y) / 2
 
     # 타겟 카메라
     # 1) 카메라 위치 계산
     desired_camera_x = center_x - (W / (2 * scale))
+    desired_camera_y = center_y - (H / (2 * scale))
 
     # 2) 배경 범위 읽기
     bg_w = common.background.image.w
+    bg_h = common.background.image.h
 
     # 3) 카메라 범위 제한 (Zoom 고려)
     max_camera_x = (bg_w) - ((W - 1) / scale)
+    max_camera_y = (bg_h) - ((H - 1) / scale)
 
     # 4) Clamp
     desired_camera_x = (max(0, min(desired_camera_x, max_camera_x)))
+    desired_camera_y = (max(0, min(desired_camera_y, max_camera_y)))
 
     # 5) 부드럽게 따라가기
     camera_x += (desired_camera_x - camera_x) * 0.15
-    camera_y = 0
+    camera_y += (desired_camera_y - camera_y) * 0.15
 
     # ---------------- ZOOM 계산 ----------------
     # 두 캐릭터 사이 거리
     distance = abs(p1.x - p2.x)
+    # distance_y = abs(p1.y - p2.y)
 
     # 거리 기준값
     distance_max = 1200  # 멀리 떨어졌을 때 거리
@@ -360,7 +368,7 @@ def update_camera_zoom():
     t = (distance - distance_min) / (distance_max - distance_min)
     t = max(0.0, min(1.0, t))  # clamp
 
-    fixed_scale = 2.3
+    fixed_scale = 2.5
 
     if distance < 320:
         # 가까우면 줌을 더 하지 않고 고정
