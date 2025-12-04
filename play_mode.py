@@ -29,8 +29,8 @@ camera_x = 0
 camera_y = 0
 
 # 줌
-scale = 1.0      # 기본
-max_zoom_in = 3   # 가장 가까울 때 3배
+scale = 1.0
+max_zoom_in = 2.5
 
 
 def handle_events():
@@ -294,8 +294,14 @@ def update():
     t = (distance - distance_min) / (distance_max - distance_min)
     t = max(0.0, min(1.0, t))  # clamp
 
-    # 거리 줄수록 확대(가까울 때 = 3배)
-    target_scale = max_zoom_in - (max_zoom_in - 1.0) * t
+    fixed_scale = 2.3
+
+    if distance < 320:
+        # 가까우면 줌을 더 하지 않고 고정
+        target_scale = fixed_scale
+    else:
+        # 멀어지면 원래 방식으로(scale 1~3 사이)
+        target_scale = max_zoom_in - (max_zoom_in - 1.0) * t
 
     # 부드럽게 보간
     scale += (target_scale - scale) * 0.12
