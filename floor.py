@@ -8,7 +8,7 @@ class Floor_1:
 
     def draw(self):
         self.image.draw(700, 30, 1500, 60)
-        draw_rectangle(*self.get_bb())
+        # draw_rectangle(*self.get_bb())
 
     def update(self):
         pass
@@ -32,7 +32,7 @@ class Floor_2:
 
     def draw(self):
         self.image.draw(700, 30, 1500, 60)
-        draw_rectangle(*self.get_bb())
+        # draw_rectangle(*self.get_bb())
 
     def update(self):
         pass
@@ -56,7 +56,7 @@ class Floor_3:
 
     def draw(self):
         self.image.draw(700, 30, 1500, 60)
-        draw_rectangle(*self.get_bb())
+        # draw_rectangle(*self.get_bb())
 
     def update(self):
         pass
@@ -80,7 +80,7 @@ class Floor_4:
 
     def draw(self):
         self.image.draw(700, 30, 1500, 60)
-        draw_rectangle(*self.get_bb())
+        # draw_rectangle(*self.get_bb())
 
     def update(self):
         pass
@@ -104,7 +104,7 @@ class Floor_5:
 
     def draw(self):
         self.image.draw(700, 30, 1500, 60)
-        draw_rectangle(*self.get_bb())
+        # draw_rectangle(*self.get_bb())
 
     def update(self):
         pass
