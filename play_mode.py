@@ -30,7 +30,7 @@ camera_y = 0
 
 # 줌
 scale = 1.0
-max_zoom_in = 2.8
+max_zoom_in = 2.2
 
 
 def handle_events():
@@ -337,7 +337,7 @@ def update_camera_zoom():
     # 타겟 카메라
     # 1) 카메라 위치 계산
     desired_camera_x = center_x - (W / (2 * scale))
-    desired_camera_y = center_y - (H / (2 * scale))
+    desired_camera_y = (center_y - (H / (2 * scale))) * 2
 
     # 2) 배경 범위 읽기
     bg_w = common.background.image.w
@@ -357,25 +357,52 @@ def update_camera_zoom():
 
     # ---------------- ZOOM 계산 ----------------
     # 두 캐릭터 사이 거리
-    distance = abs(p1.x - p2.x)
-    # distance_y = abs(p1.y - p2.y)
+    distance_x = abs(p1.x - p2.x)
+    distance_y = abs(p1.y - p2.y)
 
-    # 거리 기준값
+    # 거리 기준값 (x 기준)
     distance_max = 1200  # 멀리 떨어졌을 때 거리
     distance_min = 150  # 매우 가까운 거리
 
-    # 0~1 로 정규화
-    t = (distance - distance_min) / (distance_max - distance_min)
+    # 0~1 로 정규화 (x 거리만으로 기본 줌 계산)
+    t = (distance_x - distance_min) / (distance_max - distance_min)
     t = max(0.0, min(1.0, t))  # clamp
 
-    fixed_scale = 2.5
+    fixed_scale = 2
 
-    if distance < 320:
-        # 가까우면 줌을 더 하지 않고 고정
-        target_scale = fixed_scale
+    # 1) 기본 줌 계산 (예전 로직 그대로)
+    if distance_x < 320:
+        base_target_scale = fixed_scale
     else:
-        # 멀어지면 원래 방식으로(scale 1~3 사이)
-        target_scale = max_zoom_in - (max_zoom_in - 1.0) * t
+        base_target_scale = max_zoom_in - (max_zoom_in - 1.0) * t  # 1.0 ~ max_zoom_in 사이
 
-    # 부드럽게 보간
+    # 2) 점프에 의한 추가 줌아웃 보정
+    max_y_gap = 300.0
+    y_t = min(1.0, distance_y / max_y_gap)  # 0 ~ 1
+
+    if distance_x < 0:
+        max_extra_zoom_out = 0.6
+    elif distance_x < 25:
+        max_extra_zoom_out = 0.5
+    elif distance_x < 50:
+        max_extra_zoom_out = 0.4
+    elif distance_x < 75:
+        max_extra_zoom_out = 0.3
+    elif distance_x < 100:
+        max_extra_zoom_out = 0.2
+    elif distance_x < 125:
+        max_extra_zoom_out = 0.1
+    else:
+        max_extra_zoom_out = 0.0
+
+    extra_zoom_out = max_extra_zoom_out * y_t
+
+    # 줌아웃 효과
+    target_scale = base_target_scale - extra_zoom_out
+
+    # 1.0 아래로 내려가지 않게 막기
+    if target_scale < 1.0:
+        target_scale = 1.0
+
+    # 3) 부드럽게 보간
     scale += (target_scale - scale) * 0.12
