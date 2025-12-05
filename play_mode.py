@@ -227,6 +227,17 @@ def open(*args):
     start_phase = 0
     common.player1.state_machine.change_state(common.player1.Startpose)
 
+    global game_over, winner, end_time, camera_x, camera_y, scale
+
+    # 게임 상태 리셋
+    game_over = False
+    winner = None
+    end_time = 0
+    camera_x = 0
+    camera_y = 0
+    scale = 1.0
+    common.player1.start_pose_finished = False
+    common.player2.start_pose_finished = False
 
 def init(*args):
     game_world.add_collision_pair('player1:player2', common.player1, common.player2)

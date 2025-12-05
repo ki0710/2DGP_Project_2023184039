@@ -21,17 +21,16 @@ class Luffy:
         self.image = load_image('luffy_sprite.png')
 
         # 피격
-        self.hp = 1000  # 체력
+        self.hp = 100  # 체력
         self.is_guarding = False
         self.hit_once = False
         self.knockback_x = 0
         self.knockback_y = 0
         self.is_knockback = False
         self.super_gauge = 0  # 현재 필살기 게이지
-        self.super_max = 1  # 가득 차야 발동 가능
-        # ====== 공격 공통 쿨타임 ======
-        self.attack_cooldown = 0.5
-        self.attack_cooldown_timer = 0  # 남은 쿨타임
+        self.super_max = 100  # 가득 차야 발동 가능
+        self.attack_cooldown = 0.5 # 공격 쿨타임
+        self.attack_cooldown_timer = 0  # 남은 공격 쿨타임
 
         # Pushbox
         self.pushbox = (-20, -40, 40, 80)
@@ -1651,18 +1650,16 @@ class JumpAttack:
 # JumpDownAttack (점프 아래 공격)
 jump_down_attack_time_per_action = 0.5
 jump_down_attack_action_per_time = 1.0 / jump_down_attack_time_per_action
-jump_down_attack_frames_per_action = 3
+jump_down_attack_frames_per_action = 2
 jump_down_attack_frame_per_second = jump_down_attack_frames_per_action * jump_down_attack_action_per_time
 
 jump_down_attack_frame_data = [
     [202, 722, 60, 57],
     [269, 722, 59, 57],
-    [339, 722, 51, 43],
 ]
 jump_down_attack_hitbox_data = [
     [(10, -40, 40, 40)],
     [(10, -40, 40, 40)],
-    []
 ]
 
 
@@ -1692,7 +1689,7 @@ class JumpDownAttack:
         dt = game_framework.frame_time
 
         self.boy.y += self.boy.jump_velocity * dt
-        self.boy.x += self.boy.face_dir * run_speed_pps * dt * 3
+        self.boy.x += self.boy.face_dir * run_speed_pps * dt * 2
 
         self.boy.frame += jump_down_attack_frame_per_second * dt
 

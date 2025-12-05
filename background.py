@@ -15,7 +15,6 @@ class Background_1:
         visible_w = int(W / s)
         visible_h = int(H / s)
 
-
         self.image.clip_draw_to_origin( cx, cy, visible_w, visible_h, 0, 0 ,W, H)
 
     def update(self):
