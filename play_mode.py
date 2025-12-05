@@ -32,6 +32,10 @@ camera_y = 0
 scale = 1.0
 max_zoom_in = 2.2
 
+# 슬로우 모션
+slow_timer = 0
+SLOW_DURATION = 0  # 슬로모션 유지 시간
+SLOW_SCALE = 0   # 슬로모션 속도
 
 def handle_events():
     global start_phase
@@ -52,7 +56,7 @@ def handle_events():
                 common.player2.handle_event(event)
 
 def open(*args):
-    map_name = args[2] if args and len(args) > 0 else "colosseum"
+    map_name = args[2] if args and len(args) > 0 else "village"
 
     if map_name == "colosseum":
         common.sky = Sky_1()
@@ -234,7 +238,14 @@ def finish():
     game_world.clear()
 
 def update():
-    global start_phase, game_over, end_time
+    global start_phase, game_over, end_time, slow_timer
+
+    # 슬로모션 타이머
+    if slow_timer > 0:
+        slow_timer -= game_framework.frame_time
+        if slow_timer <= 0:
+            slow_timer = 0
+            game_framework.time_scale = 1.0  # 정상 속도 복귀
 
     # 1P 시작 모션
     if start_phase == 0:
@@ -406,3 +417,9 @@ def update_camera_zoom():
 
     # 3) 부드럽게 보간
     scale += (target_scale - scale) * 0.12
+
+# 슬로우모션 함수
+def start_slow_motion(duration=SLOW_DURATION, scale=SLOW_SCALE):
+    global slow_timer
+    slow_timer = duration
+    game_framework.time_scale = scale

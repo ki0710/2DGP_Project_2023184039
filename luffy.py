@@ -536,6 +536,7 @@ class Luffy:
     # 데미지 처리
     # ----------------------------------------------------
     def apply_hit(self, attacker, damage):
+        import play_mode
         # 다운 or 기상 중 → 데미지 안 받음
         if isinstance(self.state_machine.cur_state, (Knockdown, Standup)):
             return
@@ -563,7 +564,7 @@ class Luffy:
             attacker.super_gauge = min(attacker.super_max, attacker.super_gauge + attacker_gain)
             self.super_gauge = min(self.super_max, self.super_gauge + victim_gain)
 
-        # 넉다운인지 히트인지 구분
+        # 넉다운인지 히트인지 구분, 슬로우 모션
         if damage >= 20:
             # 슈퍼 넉다운
             power_x = 1200
@@ -573,6 +574,8 @@ class Luffy:
             self.is_knockback = True
             self.is_jumping = True
             self.state_machine.change_state(self.Knockdown)
+            play_mode.start_slow_motion(duration=0.015, scale=0.05)
+
         elif damage >= 10 and damage < 20:
             # 넉다운
             power_x = 600
@@ -582,6 +585,7 @@ class Luffy:
             self.is_knockback = True
             self.is_jumping = True
             self.state_machine.change_state(self.Knockdown)
+            play_mode.start_slow_motion(duration=0.015, scale=0.05)
 
         else: # damage < 10
             # 기본 넉백
@@ -606,6 +610,7 @@ class Luffy:
             self.is_grounded = False  # 바닥 아님
 
             self.state_machine.change_state(self.Knockdown)
+            play_mode.start_slow_motion(duration=0.015, scale=0.05)
             # 승리자 승리 포즈
             attacker.state_machine.change_state(attacker.Winpose)
 
