@@ -28,7 +28,7 @@ class Luffy:
         self.knockback_x = 0
         self.knockback_y = 0
         self.is_knockback = False
-        self.super_gauge = 0  # 현재 필살기 게이지
+        self.super_gauge = 100  # 현재 필살기 게이지
         self.super_max = 100  # 가득 차야 발동 가능
         # ====== 공격 공통 쿨타임 ======
         self.attack_cooldown = 0.5
@@ -535,8 +535,10 @@ class Luffy:
     # ----------------------------------------------------
     # 데미지 처리
     # ----------------------------------------------------
-    def apply_hit(self, attacker, damage):
+    def apply_hit(self, attacker, damage, hit_x, hit_y):
         import play_mode
+        from effect import Effect_special, Effect
+        import game_world
         # 다운 or 기상 중 → 데미지 안 받음
         if isinstance(self.state_machine.cur_state, (Knockdown, Standup)):
             return
@@ -573,6 +575,7 @@ class Luffy:
             self.knockback_y = power_y
             self.is_knockback = True
             self.is_jumping = True
+            game_world.add_object(Effect_special(hit_x, hit_y), 3)
             self.state_machine.change_state(self.Knockdown)
             play_mode.start_slow_motion(duration=0.015, scale=0.05)
 
@@ -584,6 +587,7 @@ class Luffy:
             self.knockback_y = power_y
             self.is_knockback = True
             self.is_jumping = True
+            game_world.add_object(Effect(hit_x, hit_y), 3)
             self.state_machine.change_state(self.Knockdown)
             play_mode.start_slow_motion(duration=0.015, scale=0.05)
 
@@ -592,6 +596,7 @@ class Luffy:
             knock_power = 120  # 넉백 속도
             self.hit_knockback = knock_power if attacker.face_dir == 1 else -knock_power
 
+            game_world.add_object(Effect(hit_x, hit_y), 3)
             self.state_machine.change_state(self.Hit)
 
         if self.hp <= 0:
@@ -666,10 +671,23 @@ class Luffy:
                         hurt_world = other.get_world_box(hurt, use_face_dir=False)
                         if self.box_intersect(hb_world, hurt_world):
 
+                            # 충돌 영역 중앙 좌표 계산
+                            ax1, ay1, ax2, ay2 = hb_world
+                            bx1, by1, bx2, by2 = hurt_world
+
+                            ix1 = max(ax1, bx1)
+                            iy1 = max(ay1, by1)
+                            ix2 = min(ax2, bx2)
+                            iy2 = min(ay2, by2)
+
+                            hit_x = (ix1 + ix2) / 2.0
+                            hit_y = (iy1 + iy2) / 2.0
+
                             damage = getattr(self.state_machine.cur_state, "damage", 0)
 
                             if not self.hit_once:
-                                other.apply_hit(self, damage)
+                                other.apply_hit(self, damage, hit_x, hit_y)
+
                             return
 
 
