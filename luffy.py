@@ -30,8 +30,9 @@ class Luffy:
         self.is_knockback = False
         self.super_gauge = 0  # 현재 필살기 게이지
         self.super_max = 100  # 가득 차야 발동 가능
-        self.super_gain_on_hit = 10  # 공격 맞출 때 얻는 양
-        self.super_gain_on_get_hit = 5  # 맞을 때 얻는 양
+        # ====== 공격 공통 쿨타임 ======
+        self.attack_cooldown = 0.5
+        self.attack_cooldown_timer = 0  # 남은 쿨타임
 
         # Pushbox
         self.pushbox = (-20, -40, 40, 80)
@@ -161,33 +162,34 @@ class Luffy:
         if isinstance(self.state_machine.cur_state, Startpose):
             return
 
-        # 점프 중일 때 상태 전이 (점프 공격 우선 처리)
+        # 점프 중 상태
         if self.is_jumping:
             # 더블 점프
             if jump and self.jump_count > 0:
                 if self.do_double_jump():
                     return
 
-            # 점프 중 아래 + 공격 (JumpDownAttack)
-            if guard and attack:
-                self.state_machine.change_state(self.JumpDownAttack)
-                return
-
-            # 점프 중 기본 공격 (JumpAttack)
-            if attack:
-                if self.jump_attack_used:
+            if self.attack_cooldown_timer <= 0:
+                # 점프 중 아래 + 공격 (JumpDownAttack)
+                if guard and attack:
+                    self.state_machine.change_state(self.JumpDownAttack)
                     return
-                self.jump_attack_used = True
-                self.state_machine.change_state(self.JumpAttack)
-                return
 
-            if special_attack:
-                if self.super_gauge >= self.super_max:
-                    self.state_machine.change_state(self.SpecialAttack)
-                    self.super_gauge = 0  # 사용 후 게이지 초기화
-                else:
-                    print("필살기 게이지 부족!")  # 디버그 출력
-                return
+                # 점프 중 기본 공격 (JumpAttack)
+                if attack:
+                    if self.jump_attack_used:
+                        return
+                    self.jump_attack_used = True
+                    self.state_machine.change_state(self.JumpAttack)
+                    return
+
+                if special_attack:
+                    if self.super_gauge >= self.super_max:
+                        self.state_machine.change_state(self.SpecialAttack)
+                        self.super_gauge = 0  # 사용 후 게이지 초기화
+                    else:
+                        print("필살기 게이지 부족!")  # 디버그 출력
+                    return
 
             # 점프 중 이동 처리
             self.dir = 0
@@ -212,32 +214,33 @@ class Luffy:
                     return
 
         # 공격 입력 (지상)
-        if up and attack:
-            self.state_machine.change_state(self.Upattack)
-            return
-
-        if guard:
-            if attack:
-                self.state_machine.change_state(self.Downattack)
+        if self.attack_cooldown_timer <= 0:
+            if up and attack:
+                self.state_machine.change_state(self.Upattack)
                 return
 
-        else: # not guard
-            if attack:
-                self.state_machine.change_state(self.Attack)
-                return
-            elif attack2:
-                self.state_machine.change_state(self.Attack2)
-                return
-            elif attack3:
-                self.state_machine.change_state(self.Attack3)
-                return
-            elif special_attack:
-                if self.super_gauge >= self.super_max:
-                    self.state_machine.change_state(self.SpecialAttack)
-                    self.super_gauge = 0  # 사용 후 게이지 초기화
-                else:
-                    print("필살기 게이지 부족!")  # 디버그 출력
-                return
+            if guard:
+                if attack:
+                    self.state_machine.change_state(self.Downattack)
+                    return
+
+            else: # not guard
+                if attack:
+                    self.state_machine.change_state(self.Attack)
+                    return
+                elif attack2:
+                    self.state_machine.change_state(self.Attack2)
+                    return
+                elif attack3:
+                    self.state_machine.change_state(self.Attack3)
+                    return
+                elif special_attack:
+                    if self.super_gauge >= self.super_max:
+                        self.state_machine.change_state(self.SpecialAttack)
+                        self.super_gauge = 0  # 사용 후 게이지 초기화
+                    else:
+                        print("필살기 게이지 부족!")  # 디버그 출력
+                    return
 
         # 나머지 이동/가드 처리 (지상)
         if left and right:
@@ -275,6 +278,12 @@ class Luffy:
     # 메인 업데이트
     # ----------------------------------------------------
     def update(self):
+        # --- 공격 쿨타임 감소 ---
+        if self.attack_cooldown_timer > 0:
+            self.attack_cooldown_timer -= game_framework.frame_time
+            if self.attack_cooldown_timer < 0:
+                self.attack_cooldown_timer = 0
+
         # 매 프레임 기본 hurtbox 설정
         self.hurtboxes = [self.default_hurtbox]
         # hitbox는 기본적으로 비워두고, 공격 상태에서만 채움
@@ -310,20 +319,20 @@ class Luffy:
     def draw(self):
         self.state_machine.draw()
 
-        # # Pushbox
-        # if self.pushbox is not None:
-        #     draw_rectangle(*self.get_pushbox_screen())
-        #
-        # # Hurtbox
-        # for hb in self.hurtboxes:
-        #     draw_rectangle(*self.world_to_screen_box(hb, use_face_dir=False))
-        #
+        # Pushbox
+        if self.pushbox is not None:
+            draw_rectangle(*self.get_pushbox_screen())
+
+        # Hurtbox
+        for hb in self.hurtboxes:
+            draw_rectangle(*self.world_to_screen_box(hb, use_face_dir=False))
+
         # Hitbox
         for hb in self.hitboxes:
             draw_rectangle(*self.world_to_screen_box(hb, use_face_dir=True))
 
         # get_bb
-        # draw_rectangle(*self.get_bb())
+        draw_rectangle(*self.get_bb())
 
         # =======================
         # HP Bar UI
@@ -725,9 +734,9 @@ class Startpose:
         x, y, w, h = start_pose_frame_data[frame]
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx, sy, 90*s, 90*s)
+            self.boy.image.clip_draw(x, y, w, h, sx, sy, 100*s, 100*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h',sx, sy, 90*s, 90*s)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h',sx, sy, 100*s, 100*s)
 
 # Idle
 idle_time_per_action = 0.5
@@ -977,6 +986,9 @@ class Attack:
         else:
             self.boy.pressed_keys.discard(SDLK_KP_1)
 
+        # 공격 종료 시 쿨타임 설정
+        self.boy.attack_cooldown_timer = self.boy.attack_cooldown
+
     def do(self):
         dt = game_framework.frame_time
 
@@ -1059,6 +1071,9 @@ class Upattack:
         else:
             self.boy.pressed_keys.discard(SDLK_KP_4)
 
+        # 공격 종료 시 쿨타임 설정
+        self.boy.attack_cooldown_timer = self.boy.attack_cooldown
+
     def do(self):
         dt = game_framework.frame_time
 
@@ -1135,10 +1150,15 @@ class Downattack:
         self.boy.hit_once = False
 
     def exit(self, e):
+        # 공격 종료 시 쿨타임 설정
+        self.boy.attack_cooldown_timer = self.boy.attack_cooldown
+
         if self.boy.index == 1:
             self.boy.pressed_keys.discard(SDLK_i)
         else:
             self.boy.pressed_keys.discard(SDLK_KP_5)
+
+
 
     def do(self):
         dt = game_framework.frame_time
@@ -1214,6 +1234,9 @@ class Attack2:
         self.boy.hit_once = False  # 이번 공격은 아직 히트시키지 않음
 
     def exit(self, e):
+        # 공격 종료 시 쿨타임 설정
+        self.boy.attack_cooldown_timer = self.boy.attack_cooldown
+
         if self.boy.index == 1:
             self.boy.pressed_keys.discard(SDLK_u)
         else:
@@ -1298,6 +1321,9 @@ class Attack3:
         self.boy.hit_once = False  # 이번 공격은 아직 히트시키지 않음
 
     def exit(self, e):
+        # 공격 종료 시 쿨타임 설정
+        self.boy.attack_cooldown_timer = self.boy.attack_cooldown
+
         if self.boy.index == 1:
             self.boy.pressed_keys.discard(SDLK_i)
         else:
@@ -1434,6 +1460,9 @@ class JumpAttack:
         self.boy.hit_once = False
 
     def exit(self, e):
+        # 공격 종료 시 쿨타임 설정
+        self.boy.attack_cooldown_timer = self.boy.attack_cooldown
+
         self.boy.gravity = 2000
 
         if self.boy.index == 1:
@@ -1514,6 +1543,9 @@ class JumpDownAttack:
         self.boy.hit_once = False
 
     def exit(self, e):
+        # 공격 종료 시 쿨타임 설정
+        self.boy.attack_cooldown_timer = self.boy.attack_cooldown
+
         if self.boy.index == 1:
             self.boy.pressed_keys.discard(SDLK_j)
             self.boy.pressed_keys.discard(SDLK_s)
@@ -1608,6 +1640,9 @@ class SpecialAttack:
         self.boy.hit_once = False
 
     def exit(self, e):
+        # 공격 종료 시 쿨타임 설정
+        self.boy.attack_cooldown_timer = self.boy.attack_cooldown
+
         if self.boy.index == 1:
             self.boy.pressed_keys.discard(SDLK_o)
         else:
