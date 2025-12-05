@@ -11,7 +11,7 @@ class Floor_1:
         cy = int(play_mode.camera_y)
         s = play_mode.scale
 
-        self.image.draw((750 - cx) * s, (30 - cy) * s, 1500 * s, 60 * s)
+        self.image.draw((750 - cx) * s, (40 - cy) * s, 1500 * s, 80 * s)
         # draw_rectangle(*self.get_bb())
 
     def update(self):
