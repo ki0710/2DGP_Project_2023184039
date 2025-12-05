@@ -1788,9 +1788,8 @@ class SpecialAttack:
     def do(self):
         dt = game_framework.frame_time
 
-        if self.boy.frame >= 8:
-            forward_speed = 100
-            self.boy.x += self.boy.face_dir * forward_speed * dt
+        forward_speed = 100
+        self.boy.x += self.boy.face_dir * forward_speed * dt
 
         self.boy.frame += special_attack_frame_per_second * dt
 
