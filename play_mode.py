@@ -227,10 +227,10 @@ def open(*args):
         game_world.add_collision_pair('player1:player2', None, common.player2)
         game_world.add_collision_pair('player2:floor', common.player2, None)
 
-    common.hp1 = HPBar1(common.player1, 200, 780)
-    common.hp2 = HPBar2(common.player2, 1200, 780)
-    # game_world.add_object(common.hp1, 4)
-    # game_world.add_object(common.hp2, 4)
+    common.hp1 = HPBar1(common.player1, 300, 780)
+    common.hp2 = HPBar2(common.player2, 1100, 780)
+    game_world.add_object(common.hp1, 4)
+    game_world.add_object(common.hp2, 4)
 
     global start_phase
     start_phase = 0
@@ -327,9 +327,6 @@ def update():
 def draw():
     clear_canvas()
     game_world.render()
-
-    common.hp1.draw()
-    common.hp2.draw()
 
     # ==== Timer UI ====
     font = load_font('ENCR10B.TTF', 80)
