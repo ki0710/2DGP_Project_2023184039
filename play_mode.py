@@ -15,6 +15,7 @@ from gaara import Gaara
 from floor import Floor_1, Floor_2, Floor_3, Floor_4, Floor_5
 from background import Background_1, Background_2, Background_3, Background_4, Background_5
 from background import Sky_1, Sky_2, Sky_3, Sky_4, Sky_5, W, H
+from hp_ui import HPBar1, HPBar2
 
 game_over = False
 winner = None
@@ -226,6 +227,11 @@ def open(*args):
         game_world.add_collision_pair('player1:player2', None, common.player2)
         game_world.add_collision_pair('player2:floor', common.player2, None)
 
+    common.hp1 = HPBar1(common.player1, 200, 780)
+    common.hp2 = HPBar2(common.player2, 1200, 780)
+    # game_world.add_object(common.hp1, 4)
+    # game_world.add_object(common.hp2, 4)
+
     global start_phase
     start_phase = 0
     common.player1.state_machine.change_state(common.player1.Startpose)
@@ -321,6 +327,9 @@ def update():
 def draw():
     clear_canvas()
     game_world.render()
+
+    common.hp1.draw()
+    common.hp2.draw()
 
     # ==== Timer UI ====
     font = load_font('ENCR10B.TTF', 80)
