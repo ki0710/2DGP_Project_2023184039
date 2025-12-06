@@ -28,7 +28,7 @@ class Luffy:
         self.knockback_y = 0
         self.is_knockback = False
         self.super_gauge = 0  # 현재 필살기 게이지
-        self.super_max = 100  # 가득 차야 발동 가능
+        self.super_max = 1  # 가득 차야 발동 가능
         self.attack_cooldown = 0.5 # 공격 쿨타임
         self.attack_cooldown_timer = 0  # 남은 공격 쿨타임
 
@@ -590,12 +590,23 @@ class Luffy:
             play_mode.start_slow_motion(duration=0.015, scale=0.05)
 
         else: # damage < 10
-            # 기본 넉백
-            knock_power = 120  # 넉백 속도
-            self.hit_knockback = knock_power if attacker.face_dir == 1 else -knock_power
+            if self.y <= self.base_y:
+                # 기본 넉백
+                knock_power = 120  # 넉백 속도
+                self.hit_knockback = knock_power if attacker.face_dir == 1 else -knock_power
 
-            game_world.add_object(Effect(hit_x, hit_y), 3)
-            self.state_machine.change_state(self.Hit)
+                game_world.add_object(Effect(hit_x, hit_y), 3)
+                self.state_machine.change_state(self.Hit)
+            else: # 공중일땐 날라가기
+                # 넉다운
+                power_x = 600
+                power_y = 400
+                self.knockback_x = power_x if attacker.face_dir == 1 else -power_x
+                self.knockback_y = power_y
+                self.is_knockback = True
+                self.is_jumping = True
+                game_world.add_object(Effect(hit_x, hit_y), 3)
+                self.state_machine.change_state(self.Knockdown)
 
         if self.hp <= 0:
             self.hp = 0
