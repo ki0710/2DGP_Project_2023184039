@@ -37,6 +37,9 @@ slow_timer = 0
 SLOW_DURATION = 0  # 슬로모션 유지 시간
 SLOW_SCALE = 0   # 슬로모션 속도
 
+round_time = 60   # 60초 제한
+timer = round_time
+
 def handle_events():
     global start_phase
 
@@ -227,7 +230,7 @@ def open(*args):
     start_phase = 0
     common.player1.state_machine.change_state(common.player1.Startpose)
 
-    global game_over, winner, end_time, camera_x, camera_y, scale
+    global game_over, winner, end_time, camera_x, camera_y, scale, timer
 
     # 게임 상태 리셋
     game_over = False
@@ -238,6 +241,7 @@ def open(*args):
     scale = 1.0
     common.player1.start_pose_finished = False
     common.player2.start_pose_finished = False
+    timer = round_time
 
 def init(*args):
     game_world.add_collision_pair('player1:player2', common.player1, common.player2)
@@ -249,7 +253,7 @@ def finish():
     game_world.clear()
 
 def update():
-    global start_phase, game_over, end_time, slow_timer
+    global start_phase, game_over, end_time, slow_timer, timer, winner
 
     # 슬로모션 타이머
     if slow_timer > 0:
@@ -287,6 +291,28 @@ def update():
             import title_mode
             game_framework.change_mode(title_mode)
         return
+
+    # 타이머
+    if start_phase == 2 and not game_over:
+        timer -= game_framework.frame_time  # 초당 감소
+        if timer <= 0:
+            timer = 0
+            game_over = True
+
+            # 체력 비교
+            p1 = common.player1
+            p2 = common.player2
+
+            if p1.hp > p2.hp:
+                winner = 1
+                p1.state_machine.change_state(p1.Winpose)
+            elif p2.hp > p1.hp:
+                winner = 2
+                p2.state_machine.change_state(p2.Winpose)
+            else:
+                winner = 0  # Draw 가능
+            end_time = get_time()
+
     # 정상 게임 진행
     game_world.update()
     game_world.handle_collisions()
@@ -295,6 +321,12 @@ def update():
 def draw():
     clear_canvas()
     game_world.render()
+
+    # ==== Timer UI ====
+    font = load_font('ENCR10B.TTF', 80)
+
+    display_time = int(timer)
+    font.draw(W // 2 - 20, 780, f"{display_time}", (255, 255, 0))
 
     if game_over:
         draw_winner_text()
@@ -313,8 +345,10 @@ def draw_winner_text():
     font = load_font('ENCR10B.TTF', 100)
     if winner == 1:
         font.draw(350, 400, "PLAYER 1 WIN", (255, 255, 0))
-    else:
+    elif winner == 2:
         font.draw(350, 400, "PLAYER 2 WIN", (255, 255, 0))
+    else:
+        font.draw(600, 500, "Draw", (255, 255, 0))
 
 
 def notify_start_pose_done(index):
