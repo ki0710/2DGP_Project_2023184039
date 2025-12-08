@@ -38,7 +38,7 @@ slow_timer = 0
 SLOW_DURATION = 0  # 슬로모션 유지 시간
 SLOW_SCALE = 0   # 슬로모션 속도
 
-round_time = 60   # 60초 제한
+round_time = 11   # 60초 제한
 timer = round_time
 
 def handle_events():
@@ -237,6 +237,9 @@ def open(*args):
     game_world.add_object(common.sg1, 4)
     game_world.add_object(common.sg2, 4)
 
+    global number_images
+    number_images = [load_image(f"number_{i}.png") for i in range(10)]
+
     global start_phase
     start_phase = 0
     common.player1.state_machine.change_state(common.player1.Startpose)
@@ -334,10 +337,16 @@ def draw():
     game_world.render()
 
     # ==== Timer UI ====
-    font = load_font('ENCR10B.TTF', 80)
-
     display_time = int(timer)
-    font.draw(W // 2 - 45, 780, f"{display_time}", (255, 255, 0))
+
+    if display_time < 10:
+        alert = (timer <= 10) and (int(get_time() * 4) % 2 == 0)
+        if not alert:
+            draw_number(display_time, W // 2, 780)
+    else:
+        draw_number(display_time, W // 2 - 40, 780)
+
+
 
     if game_over:
         draw_winner_text()
@@ -479,3 +488,14 @@ def start_slow_motion(duration=SLOW_DURATION, scale=SLOW_SCALE):
     global slow_timer
     slow_timer = duration
     game_framework.time_scale = scale
+
+def draw_number(num, x, y, digit_width=100, digit_height=150, spacing=-40):
+    num_str = str(num)
+
+    cx = x
+    for ch in num_str:
+        digit = int(ch)
+        img = number_images[digit]
+        img.draw(cx, y, digit_width, digit_height)
+        cx += digit_width + spacing
+
