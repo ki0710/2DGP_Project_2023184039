@@ -105,6 +105,7 @@ def finish():
     del luffy_choice, zoro_choice, sanji_choice, usopp_choice, naruto_choice, naruto2_choice, kakasi_choice, gaara_choice
     del icon_select
 
+
 def update():
     global p1_locked, p2_locked, select
 

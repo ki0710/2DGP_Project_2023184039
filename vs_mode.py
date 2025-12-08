@@ -12,7 +12,7 @@ p2 = None
 vs = None
 
 time = 0
-duration = 4  # VS 화면 유지 시간
+duration = 5  # VS 화면 유지 시간
 
 def open(char1, char2, maps):
     global p1, p2, background, vs, p1_char, p2_char, map_name, time, duration
@@ -30,9 +30,10 @@ def init():
     pass
 
 def finish():
-    global p1, p2, background, vs
-
+    global p1, p2, background, vs, time
     del p1, p2, background, vs
+
+    time = 0
 
 def update():
     global time, duration
@@ -81,7 +82,9 @@ def draw():
     else:
         p2.draw(1100, 400, 350, 650)
 
-    vs.draw(W // 2, H // 2, 400, 200)
+    alert = (int(get_time()) % 2 == 0)
+    if not alert:
+        vs.draw(W // 2, H // 2, 400, 300)
 
 
     update_canvas()

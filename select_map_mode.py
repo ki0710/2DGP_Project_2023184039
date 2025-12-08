@@ -63,10 +63,11 @@ def init():
 
 def finish():
     global background, background_1, background_2, background_3, background_4, background_5, logo
-    global sky_1, sky_2, sky_3, sky_4, sky_5, icon_select
-
+    global sky_1, sky_2, sky_3, sky_4, sky_5, icon_select, select
     del background, background_1, background_2, background_3, background_4, background_5, logo
     del sky_1, sky_2, sky_3, sky_4, sky_5, icon_select
+
+    select = False
 
 def update():
     global map_locked
