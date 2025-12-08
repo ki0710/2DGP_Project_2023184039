@@ -490,7 +490,7 @@ class Luffy:
     # ----------------------------------------------------
     def apply_hit(self, attacker, damage, hit_x, hit_y):
         import play_mode
-        from effect import Effect_special, Effect
+        from effect import Effectluffy_special, Effectluffy
         import game_world
         # 다운 or 기상 중 → 데미지 안 받음
         if isinstance(self.state_machine.cur_state, (Knockdown, Standup)):
@@ -528,7 +528,7 @@ class Luffy:
             self.knockback_y = power_y
             self.is_knockback = True
             self.is_jumping = True
-            game_world.add_object(Effect_special(hit_x, hit_y), 3)
+            game_world.add_object(Effectluffy_special(hit_x, hit_y), 3)
             self.state_machine.change_state(self.Knockdown)
             play_mode.start_slow_motion(duration=0.015, scale=0.05)
 
@@ -540,7 +540,7 @@ class Luffy:
             self.knockback_y = power_y
             self.is_knockback = True
             self.is_jumping = True
-            game_world.add_object(Effect(hit_x, hit_y), 3)
+            game_world.add_object(Effectluffy(hit_x, hit_y), 3)
             self.state_machine.change_state(self.Knockdown)
             play_mode.start_slow_motion(duration=0.015, scale=0.05)
 
@@ -550,7 +550,7 @@ class Luffy:
                 knock_power = 120  # 넉백 속도
                 self.hit_knockback = knock_power if attacker.face_dir == 1 else -knock_power
 
-                game_world.add_object(Effect(hit_x, hit_y), 3)
+                game_world.add_object(Effectluffy(hit_x, hit_y), 3)
                 self.state_machine.change_state(self.Hit)
             else: # 공중일땐 날라가기
                 # 넉다운
@@ -560,7 +560,7 @@ class Luffy:
                 self.knockback_y = power_y
                 self.is_knockback = True
                 self.is_jumping = True
-                game_world.add_object(Effect(hit_x, hit_y), 3)
+                game_world.add_object(Effectluffy(hit_x, hit_y), 3)
                 self.state_machine.change_state(self.Knockdown)
 
         if self.hp <= 0:

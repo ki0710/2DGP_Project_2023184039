@@ -337,7 +337,7 @@ def draw():
     font = load_font('ENCR10B.TTF', 80)
 
     display_time = int(timer)
-    font.draw(W // 2 - 20, 780, f"{display_time}", (255, 255, 0))
+    font.draw(W // 2 - 45, 780, f"{display_time}", (255, 255, 0))
 
     if game_over:
         draw_winner_text()
