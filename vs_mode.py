@@ -12,7 +12,7 @@ p2 = None
 vs = None
 
 time = 0
-duration = 2.5  # VS 화면 유지 시간
+duration = 4  # VS 화면 유지 시간
 
 def open(char1, char2, maps):
     global p1, p2, background, vs, p1_char, p2_char, map_name, time, duration
@@ -21,10 +21,10 @@ def open(char1, char2, maps):
     p2_char = char2
     map_name = maps
 
-    background = load_image("background_select.png")
+    background = load_image("background_vs.png")
     p1 = load_image(f"{p1_char}_vs.png")
     p2 = load_image(f"{p2_char}_vs.png")
-    vs = load_image("logo_vs.png")
+    vs = load_image("icon_vs.png")
 
 def init():
     pass
@@ -45,9 +45,43 @@ def draw():
     clear_canvas()
 
     background.draw(W // 2, H // 2)
-    p1.draw(350, 400, 250, 250)
-    p2.draw(930, 400, 250, 250)
-    vs.draw(640, 400, 200, 200)
+
+    if p1_char == 'luffy':
+        p1.draw(350, 400, 400, 650)
+    elif p1_char == 'zoro':
+        p1.draw(350, 400, 450, 650)
+    elif p1_char == 'sanji':
+        p1.draw(350, 450, 400, 650)
+    elif p1_char == 'usopp':
+        p1.draw(350, 450, 550, 650)
+    elif p1_char == 'naruto':
+        p1.draw(350, 550, 600, 950)
+    elif p1_char == 'naruto2':
+        p1.draw(350, 450, 450, 600)
+    elif p1_char == 'kakasi':
+        p1.draw(350, 400, 500, 600)
+    else:
+        p1.draw(350, 400, 400, 650)
+
+
+    if p2_char == 'luffy':
+        p2.draw(1100, 400, 400, 650)
+    elif p2_char == 'zoro':
+        p2.draw(1100, 400, 450, 650)
+    elif p1_char == 'sanji':
+        p2.draw(1100, 450, 400, 650)
+    elif p2_char == 'usopp':
+        p2.draw(1100, 450, 550, 650)
+    elif p2_char == 'naruto':
+        p2.draw(1100, 550, 600, 950)
+    elif p2_char == 'naruto2':
+        p2.draw(1100, 450, 450, 600)
+    elif p2_char == 'kakasi':
+        p2.draw(1100, 400, 500, 600)
+    else:
+        p2.draw(1100, 400, 350, 650)
+
+    vs.draw(W // 2, H // 2, 400, 200)
 
 
     update_canvas()
