@@ -15,7 +15,7 @@ from gaara import Gaara
 from floor import Floor_1, Floor_2, Floor_3, Floor_4, Floor_5
 from background import Background_1, Background_2, Background_3, Background_4, Background_5
 from background import Sky_1, Sky_2, Sky_3, Sky_4, Sky_5, W, H
-from hp_ui import HPBar1, HPBar2, Supergauge1, Supergauge2
+from ui import HPBar1, HPBar2, Supergauge1, Supergauge2
 
 game_over = False
 winner = None

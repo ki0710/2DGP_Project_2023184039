@@ -66,8 +66,9 @@ class Supergauge1:
         self.char = char
         self.x = x
         self.y = y
-        self.bar = load_image('hp_frame.png')  # 테두리
-        self.fill = load_image('super_fill.png')  # 채워지는 바
+        self.bar = load_image('hp_frame.png')
+        self.fill = load_image('super_fill.png')
+        self.icon = load_image(f'{char.name}_icon.png')
         self.max_super = 100
         self.max_width = 520
 
@@ -89,7 +90,7 @@ class Supergauge1:
         # fill
         self.fill.draw((self.x+20) - (w // 5), self.y + 2, bar_width, 20)
 
-
+        self.icon.draw(142, 770, 150, 180)
 
 class Supergauge2:
     def __init__(self, char, x, y):
@@ -98,6 +99,7 @@ class Supergauge2:
         self.y = y
         self.bar = load_image('hp_frame.png')
         self.fill = load_image('super_fill.png')
+        self.icon = load_image(f'{char.name}_icon.png')
         self.max_super = 100
         self.max_width = 520
 
@@ -119,3 +121,4 @@ class Supergauge2:
         # fill
         self.fill.composite_draw(0, 'h', (self.x-20) + (w // 5), self.y + 2, bar_width, 20)
 
+        self.icon.draw(1257, 770, 150, 180)

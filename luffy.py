@@ -18,6 +18,7 @@ class Luffy:
         self.dir = 0
         self.index = index
         self.is_grounded = True
+        self.name = 'luffy'
         self.image = load_image('luffy_sprite.png')
 
         # 피격
