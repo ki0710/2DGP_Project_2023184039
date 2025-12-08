@@ -38,7 +38,7 @@ slow_timer = 0
 SLOW_DURATION = 0  # 슬로모션 유지 시간
 SLOW_SCALE = 0   # 슬로모션 속도
 
-round_time = 11   # 60초 제한
+round_time = 60   # 60초 제한
 timer = round_time
 
 def handle_events():

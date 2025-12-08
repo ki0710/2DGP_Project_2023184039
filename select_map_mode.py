@@ -1,8 +1,7 @@
 from pico2d import *
 import game_framework
-import play_mode
+import vs_mode
 import select_character_mode
-import title_mode
 
 W, H = 1400, 900
 
@@ -18,12 +17,14 @@ sky_3 = None
 sky_4 = None
 sky_5 = None
 logo = None
+icon_select = None
 
 all_maps = ['colosseum', 'drum', 'marinpord', 'valley', 'village']  # 선택 가능한 맵 목록
 num_maps = len(all_maps)
 
 cursor_index = 0
 map_locked = False
+select = False
 
 def right_down(e): return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_d
 def left_down(e): return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_a
@@ -33,7 +34,7 @@ def lock_down(e): return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].k
 # --- 리소스 로드/해제 ---
 def open(char1, char2, maps):
     global background, background_1, background_2, background_3, background_4, background_5, cursor_index, map_locked
-    global sky_1, sky_2, sky_3, sky_4, sky_5
+    global sky_1, sky_2, sky_3, sky_4, sky_5, icon_select
     global logo, p1_char, p2_char
 
     p1_char = char1
@@ -51,6 +52,7 @@ def open(char1, char2, maps):
     sky_4 = load_image('sky_valley.png')
     sky_5 = load_image('sky_village.png')
     logo = load_image('logo_map.png')
+    icon_select = load_image('icon_select.png')
 
     # 초기화
     cursor_index = 0
@@ -61,23 +63,24 @@ def init():
 
 def finish():
     global background, background_1, background_2, background_3, background_4, background_5, logo
-    global sky_1, sky_2, sky_3, sky_4, sky_5
+    global sky_1, sky_2, sky_3, sky_4, sky_5, icon_select
 
     del background, background_1, background_2, background_3, background_4, background_5, logo
-    del sky_1, sky_2, sky_3, sky_4, sky_5
+    del sky_1, sky_2, sky_3, sky_4, sky_5, icon_select
 
 def update():
     global map_locked
 
     # 맵 선택을 완료하면 다음 모드로 전환
-    if map_locked:
+    if map_locked and select:
         # 선택된 맵 이름을 가져옴
         maps = all_maps[cursor_index]
         # play_mode로 맵 정보를 인자로 전달
         delay(1)
-        game_framework.change_mode(play_mode,p1_char, p2_char, maps)
+        game_framework.change_mode(vs_mode,p1_char, p2_char, maps)
 
 def draw():
+    global select
     clear_canvas()
 
     background.draw(W // 2, H // 2)
@@ -130,6 +133,10 @@ def draw():
     if current_map_image:
         current_sky_image.draw(W // 2, H * 0.6, W * 0.7, H * 0.7)
         current_map_image.draw(W // 2, H * 0.6, W * 0.7, H * 0.7)
+
+    if map_locked:
+        icon_select.draw(450, 800, 300, 300)
+        select = True
 
     update_canvas()
 

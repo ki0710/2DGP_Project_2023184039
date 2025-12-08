@@ -28,7 +28,7 @@ class Luffy:
         self.knockback_x = 0
         self.knockback_y = 0
         self.is_knockback = False
-        self.super_gauge = 100  # 현재 필살기 게이지
+        self.super_gauge = 0  # 현재 필살기 게이지
         self.super_max = 100  # 가득 차야 발동 가능
         self.attack_cooldown = 0.5 # 공격 쿨타임
         self.attack_cooldown_timer = 0  # 남은 공격 쿨타임
