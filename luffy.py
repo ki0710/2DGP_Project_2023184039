@@ -2045,6 +2045,8 @@ class Winpose:
     def enter(self, e=None):
         self.boy.dir = 0
         self.boy.frame = 0
+        self.boy.y = self.boy.base_y  # 또는 floor.top
+        self.boy.is_grounded = True
 
     def exit(self, e=None):
         pass

@@ -306,7 +306,7 @@ def update():
     dx = abs(common.player1.x - common.player2.x)
 
     # 500px 이상 떨어지면 tag 표시, 아니면 숨김
-    if dx >= 500:
+    if dx >= 400:
         tag_visible = True
     else:
         tag_visible = False
