@@ -41,6 +41,8 @@ SLOW_SCALE = 0   # 슬로모션 속도
 round_time = 60   # 60초 제한
 timer = round_time
 
+tag_visible = False
+
 def handle_events():
     global start_phase
 
@@ -244,6 +246,10 @@ def open(*args):
     start_phase = 0
     common.player1.state_machine.change_state(common.player1.Startpose)
 
+    global tag1_img, tag2_img
+    tag1_img = load_image("logo_1p.png")
+    tag2_img = load_image("logo_2p.png")
+
     global game_over, winner, end_time, camera_x, camera_y, scale, timer
 
     # 게임 상태 리셋
@@ -296,6 +302,15 @@ def update():
             start_phase = 2   # 이제 둘 다 끝남 → 게임 시작
         return
 
+    global tag_visible
+    dx = abs(common.player1.x - common.player2.x)
+
+    # 500px 이상 떨어지면 tag 표시, 아니면 숨김
+    if dx >= 500:
+        tag_visible = True
+    else:
+        tag_visible = False
+
     if game_over:
         # 캐릭터 움직임/넉백/애니메이션은 계속 업데이트됨
         game_world.update()
@@ -346,7 +361,21 @@ def draw():
     else:
         draw_number(display_time, W // 2 - 40, 780)
 
+    if tag_visible:
+        # 카메라 값 반영
+        cx = camera_x
+        cy = camera_y
+        s = scale
 
+        # P1 표시 위치
+        x1 = (common.player1.x - cx) * s
+        y1 = ((common.player1.y + 120) - cy) * s
+        tag1_img.draw(x1, y1, 130, 130)
+
+        # P2 표시 위치
+        x2 = (common.player2.x - cx) * s
+        y2 = ((common.player2.y + 120) - cy) * s
+        tag2_img.draw(x2, y2, 150, 150)
 
     if game_over:
         draw_winner_text()
@@ -498,4 +527,3 @@ def draw_number(num, x, y, digit_width=100, digit_height=150, spacing=-40):
         img = number_images[digit]
         img.draw(cx, y, digit_width, digit_height)
         cx += digit_width + spacing
-
