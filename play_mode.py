@@ -15,7 +15,7 @@ from gaara import Gaara
 from floor import Floor_1, Floor_2, Floor_3, Floor_4, Floor_5
 from background import Background_1, Background_2, Background_3, Background_4, Background_5
 from background import Sky_1, Sky_2, Sky_3, Sky_4, Sky_5, W, H
-from hp_ui import HPBar1, HPBar2
+from hp_ui import HPBar1, HPBar2, Supergauge1, Supergauge2
 
 game_over = False
 winner = None
@@ -231,6 +231,11 @@ def open(*args):
     common.hp2 = HPBar2(common.player2, 1100, 780)
     game_world.add_object(common.hp1, 4)
     game_world.add_object(common.hp2, 4)
+
+    common.sg1 = Supergauge1(common.player1, 300, 735)
+    common.sg2 = Supergauge2(common.player2, 1100, 735)
+    game_world.add_object(common.sg1, 4)
+    game_world.add_object(common.sg2, 4)
 
     global start_phase
     start_phase = 0

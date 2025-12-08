@@ -5,3 +5,5 @@ background = None
 floor = None
 hp1 = None
 hp2 = None
+sg1 = None
+sg2 = None

@@ -27,7 +27,7 @@ class Luffy:
         self.knockback_x = 0
         self.knockback_y = 0
         self.is_knockback = False
-        self.super_gauge = 0  # 현재 필살기 게이지
+        self.super_gauge = 100  # 현재 필살기 게이지
         self.super_max = 100  # 가득 차야 발동 가능
         self.attack_cooldown = 0.5 # 공격 쿨타임
         self.attack_cooldown_timer = 0  # 남은 공격 쿨타임
@@ -331,51 +331,6 @@ class Luffy:
 
         # # get_bb
         # draw_rectangle(*self.get_bb())
-
-        # =======================
-        # HP Bar UI
-        # =======================
-        max_hp = 100
-        bar_width = 250  # 체력바 전체 길이
-        bar_height = 20  # 체력바 두께
-        hp_ratio = self.hp / max_hp
-        fill = bar_width * hp_ratio
-
-        # 플레이어별 체력바 위치
-        if self.index == 1:
-            x, y = 250, 700  # 왼쪽 위
-        else:
-            x, y = 1150, 700  # 오른쪽 위
-
-        # 체력바 바깥(테두리)
-        draw_rectangle(x - bar_width // 2, y - bar_height // 2,
-                       x + bar_width // 2, y + bar_height // 2)
-
-        # 체력바 채워진 부분 (빨간색 계열)
-        r, g, b = 255, 50, 50
-
-        draw_rectangle(x - bar_width // 2, y - bar_height // 2,
-                       x - bar_width // 2 + fill, y + bar_height // 2)
-
-        # 필살기 게이지 UI
-        bar_width = 200
-        bar_height = 15
-        fill = (self.super_gauge / self.super_max) * bar_width
-
-        # 게이지 색깔 (노랑)
-        r, g, b = 255, 215, 0
-
-        # 플레이어 1 / 2 위치 다르게
-        if self.index == 1:
-            x, y = 200, 650
-        else:
-            x, y = 1180, 650
-
-        draw_rectangle(x - bar_width // 2, y - bar_height // 2,
-                       x + bar_width // 2, y + bar_height // 2)
-
-        draw_rectangle(x - bar_width // 2, y - bar_height // 2,
-                       x - bar_width // 2 + fill, y + bar_height // 2)
 
     # push, hit, hurt box 위치 변환 함수
     def get_pushbox_screen(self):
