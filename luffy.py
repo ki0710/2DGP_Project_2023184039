@@ -32,6 +32,7 @@ class Luffy:
         self.super_max = 100  # 가득 차야 발동 가능
         self.attack_cooldown = 0.5 # 공격 쿨타임
         self.attack_cooldown_timer = 0  # 남은 공격 쿨타임
+        self.skip_guard_enter = False
 
         # Pushbox
         self.pushbox = (-20, -40, 40, 80)
@@ -67,6 +68,7 @@ class Luffy:
         self.IDLE = Idle(self)
         self.Run = Run(self)
         self.Guard = Guard(self)
+        self.GuardHit = GuardHit(self)
         self.Jump = Jump(self)
         self.Dash = Dash(self)
         self.Attack = Attack(self)
@@ -88,6 +90,7 @@ class Luffy:
             self.IDLE: {},
             self.Run: {},
             self.Guard: {},
+            self.GuardHit: {},
             self.Jump: {},
             self.Dash: {},
             self.Attack: {},
@@ -154,7 +157,7 @@ class Luffy:
             return
 
         # Hit / Knockdown / Winpose 상태에서는 방향 변경 금지
-        if isinstance(self.state_machine.cur_state, (Hit, Knockdown, Winpose)):
+        if isinstance(self.state_machine.cur_state, (Hit, Knockdown, Winpose, GuardHit)):
             return
 
         # 시작 모션 중에는 어떤 입력도 무시
@@ -277,6 +280,11 @@ class Luffy:
     # 메인 업데이트
     # ----------------------------------------------------
     def update(self):
+        # 가드 피격 중
+        if self.state_machine.cur_state == self.GuardHit:
+            self.state_machine.update()
+            return
+
         # --- 공격 쿨타임 감소 ---
         if self.attack_cooldown_timer > 0:
             self.attack_cooldown_timer -= game_framework.frame_time
@@ -464,7 +472,7 @@ class Luffy:
         if isinstance(self.state_machine.cur_state, (
                 Dash, Jump, Attack, Upattack, Downattack,
                 Attack2, Attack3, SpecialAttack, JumpAttack, JumpDownAttack,
-                Hit, Knockdown, Winpose
+                Hit, Knockdown, Winpose, GuardHit
         )):
             return
 
@@ -491,7 +499,7 @@ class Luffy:
     # ----------------------------------------------------
     def apply_hit(self, attacker, damage, hit_x, hit_y):
         import play_mode
-        from effect import Effectluffy_special, Effectluffy
+        from effect import Effectluffy_special, Effectluffy, Effectguard
         import game_world
         # 다운 or 기상 중 → 데미지 안 받음
         if isinstance(self.state_machine.cur_state, (Knockdown, Standup)):
@@ -503,7 +511,12 @@ class Luffy:
         attacker.hit_once = True
 
         if self.is_guarding:
-            print("Blocked!")
+            # 기본 넉백
+            knock_power = 120  # 넉백 속도
+            self.hit_knockback = knock_power if attacker.face_dir == 1 else -knock_power
+
+            game_world.add_object(Effectguard(hit_x, hit_y), 3)
+            self.state_machine.change_state(self.GuardHit)
             return
 
         # 데미지 적용
@@ -561,7 +574,7 @@ class Luffy:
                 self.knockback_y = power_y
                 self.is_knockback = True
                 self.is_jumping = True
-                game_world.add_object(Effectluffy(hit_x, hit_y), 3)
+                game_world.add_object(Effectguard(hit_x, hit_y), 3)
                 self.state_machine.change_state(self.Knockdown)
 
         if self.hp <= 0:
@@ -905,6 +918,13 @@ class Guard:
     def enter(self, e=None):
         self.boy.dir = 0
         self.boy.frame = 0
+
+        if self.boy.skip_guard_enter:
+            self.state = 'hold'
+            self.boy.skip_guard_enter = False
+            self.boy.is_guarding = True
+            return
+
         self.state = 'enter'
         self.time = get_time()
         self.boy.is_guarding = True
@@ -937,6 +957,67 @@ class Guard:
             self.boy.image.clip_draw(x, y, w, h, sx, sy - 7, 90*s, 90*s)
         else:
             self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy - 7, 90*s, 90*s)
+
+hit_duration = 0.5
+guard_hit_frame_data = [
+    [64, 990, 46, 43],
+]
+class GuardHit:
+    def __init__(self, boy):
+        self.boy = boy
+        self.timer = 0
+        self.state = 'hold'
+
+    def enter(self, e=None):
+        self.timer = 0
+        self.boy.frame = 0
+        self.boy.dir = 0  # 이동 중지
+        self.knockback_speed = self.boy.hit_knockback
+        self.knockback_decay = 70  # 점점 감소시키는 감속 값
+
+    def exit(self, e=None):
+        self.state = 'hold'
+        pass
+
+    def do(self):
+        dt = game_framework.frame_time
+        self.timer += dt
+
+        # 부드러운 넉백 이동
+        self.boy.x += self.knockback_speed * dt
+
+        # 감속 처리
+        if self.knockback_speed > 0:
+            self.knockback_speed -= self.knockback_decay * dt
+            if self.knockback_speed < 0:
+                self.knockback_speed = 0
+        else:
+            self.knockback_speed += self.knockback_decay * dt
+            if self.knockback_speed > 0:
+                self.knockback_speed = 0
+
+        if self.timer >= hit_duration:
+            self.boy.is_guarding = True
+            self.boy.skip_guard_enter = True
+            self.boy.state_machine.change_state(self.boy.Guard)
+
+    def draw(self):
+        cx = play_mode.camera_x
+        cy = play_mode.camera_y
+        s = play_mode.scale
+
+        sx = int((self.boy.x - cx) * s)
+        sy = int((self.boy.y - cy) * s)
+
+        frame_int = int(self.boy.frame)
+
+        x, y, w, h = guard_hit_frame_data[frame_int]
+
+        if self.boy.face_dir == 1:
+            self.boy.image.clip_draw(x, y, w, h, sx, sy - 7, 90 * s, 90 * s)
+        else:
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy - 7, 90 * s, 90 * s)
+
 
 
 # Attack (지상 기본 공격)
