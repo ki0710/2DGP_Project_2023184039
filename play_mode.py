@@ -17,6 +17,8 @@ from background import Background_1, Background_2, Background_3, Background_4, B
 from background import Sky_1, Sky_2, Sky_3, Sky_4, Sky_5, W, H
 from ui import HPBar1, HPBar2, Supergauge1, Supergauge2
 
+font = None
+
 game_over = False
 winner = None
 end_time = 0
@@ -46,6 +48,8 @@ p1_round_win = 0
 p2_round_win = 0
 final_game_over = False
 round_image = None
+fight_time = 0
+fight_start_time = None
 
 tag_visible = False
 
@@ -68,8 +72,9 @@ def handle_events():
                 common.player2.handle_event(event)
 
 def open(*args):
-    global round_image
+    global round_image, font
     round_image = load_image("round_image.png")
+    font = load_font('ENCR10B.TTF', 100)
 
     map_name = args[2] if args and len(args) > 0 else "village"
 
@@ -143,7 +148,7 @@ def open(*args):
     elif p1_char_name == "sanji":
         common.player1 = Luffy(index=1)
         common.player1.face_dir = 1  # 오른쪽 (right)
-        game_world.add_object(common.player1, 1)
+        game_world.add_object(common.player1, 2)
         game_world.add_collision_pair('player1:player2', common.player1, None)
         game_world.add_collision_pair('player1:floor', common.player1, None)
 
@@ -290,7 +295,7 @@ def finish():
     game_world.clear()
 
 def update():
-    global start_phase, game_over, end_time, slow_timer, timer, winner
+    global start_phase, game_over, end_time, slow_timer, timer, winner, font
 
     # 슬로모션 타이머
     if slow_timer > 0:
@@ -374,6 +379,7 @@ def update():
     update_camera_zoom()
 
 def draw():
+    global font, fight_time
     clear_canvas()
     game_world.render()
 
@@ -386,6 +392,12 @@ def draw():
             draw_number(display_time, W // 2, 780)
     else:
         draw_number(display_time, W // 2 - 40, 780)
+
+    if start_phase < 2:
+        font.draw(W // 2 - 200, H // 2, f"ROUND {round_number}", (255, 0, 0))
+    elif start_phase == 2:
+        if fight_start_time is not None and get_time() - fight_start_time < 1.0:
+            font.draw(W // 2 - 150, H // 2, "FIGHT!!", (255, 0, 0))
 
     if tag_visible:
         # 카메라 값 반영
@@ -425,15 +437,15 @@ def resume():
 def draw_winner_text():
     font = load_font('ENCR10B.TTF', 100)
     if winner == 1:
-        font.draw(350, 400, "PLAYER 1 WIN", (255, 255, 0))
+        font.draw(W // 2 - 150, H // 2, "PLAYER 1 WIN", (255, 0, 0))
     elif winner == 2:
-        font.draw(350, 400, "PLAYER 2 WIN", (255, 255, 0))
+        font.draw(W // 2 - 150, H // 2, "PLAYER 2 WIN", (255, 0, 0))
     else:
-        font.draw(600, 500, "Draw", (255, 255, 0))
+        font.draw(W // 2 - 150, H // 2, "Draw", (255, 0, 0))
 
 
 def notify_start_pose_done(index):
-    global start_phase
+    global start_phase, fight_start_time
 
     # 1P 모션 끝 → 2P 모션 시작1
     if index == 1 and start_phase == 0:
@@ -447,6 +459,7 @@ def notify_start_pose_done(index):
         # 둘을 Idle로 전환
         common.player1.state_machine.change_state(common.player1.IDLE)
         common.player2.state_machine.change_state(common.player2.IDLE)
+        fight_start_time = get_time()
         return
 
 def update_camera_zoom():
@@ -587,8 +600,8 @@ def reset_round():
     game_over = False  # 새 라운드 시작이므로 라운드 종료 상태 해제
 
     # 위치/HP 리셋
-    common.player1.hp = 10
-    common.player2.hp = 10
+    common.player1.hp = 100
+    common.player2.hp = 100
 
     common.player1.super_gauge = 0
     common.player2.super_gauge = 0
