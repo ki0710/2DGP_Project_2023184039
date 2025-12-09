@@ -139,49 +139,49 @@ def open(*args):
         game_world.add_collision_pair('player1:floor', common.player1, None)
 
     elif p1_char_name == "zoro":
-        common.player1 = Luffy(index=1)
+        common.player1 = Zoro(index=1)
         common.player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(common.player1, 2)
         game_world.add_collision_pair('player1:player2', common.player1, None)
         game_world.add_collision_pair('player1:floor', common.player1, None)
 
     elif p1_char_name == "sanji":
-        common.player1 = Luffy(index=1)
+        common.player1 = Sanji(index=1)
         common.player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(common.player1, 2)
         game_world.add_collision_pair('player1:player2', common.player1, None)
         game_world.add_collision_pair('player1:floor', common.player1, None)
 
     elif p1_char_name == "usopp":
-        common.player1 = Luffy(index=1)
+        common.player1 = Usopp(index=1)
         common.player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(common.player1, 2)
         game_world.add_collision_pair('player1:player2', common.player1, None)
         game_world.add_collision_pair('player1:floor', common.player1, None)
 
     elif p1_char_name == "naruto":
-        common.player1 = Luffy(index=1)
+        common.player1 = Naruto(index=1)
         common.player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(common.player1, 2)
         game_world.add_collision_pair('player1:player2', common.player1, None)
         game_world.add_collision_pair('player1:floor', common.player1, None)
 
     elif p1_char_name == "naruto2":
-        common.player1 = Luffy(index=1)
+        common.player1 = Naruto2(index=1)
         common.player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(common.player1, 2)
         game_world.add_collision_pair('player1:player2', common.player1, None)
         game_world.add_collision_pair('player1:floor', common.player1, None)
 
     elif p1_char_name == "kakasi":
-        common.player1 = Luffy(index=1)
+        common.player1 = Kakasi(index=1)
         common.player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(common.player1, 2)
         game_world.add_collision_pair('player1:player2', common.player1, None)
         game_world.add_collision_pair('player1:floor', common.player1, None)
 
     elif p1_char_name == "gaara":
-        common.player1 = Luffy(index=1)
+        common.player1 = Gaara(index=1)
         common.player1.face_dir = 1  # 오른쪽 (right)
         game_world.add_object(common.player1, 2)
         game_world.add_collision_pair('player1:player2', common.player1, None)
@@ -195,49 +195,49 @@ def open(*args):
         game_world.add_collision_pair('player2:floor', common.player2, None)
 
     elif p2_char_name == "zoro":
-        common.player2 = Luffy(index=2)
+        common.player2 = Zoro(index=2)
         common.player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(common.player2, 2)
         game_world.add_collision_pair('player1:player2', None, common.player2)
         game_world.add_collision_pair('player2:floor', common.player2, None)
 
     elif p2_char_name == "sanji":
-        common.player2 = Luffy(index=2)
+        common.player2 = Sanji(index=2)
         common.player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(common.player2, 2)
         game_world.add_collision_pair('player1:player2', None, common.player2)
         game_world.add_collision_pair('player2:floor', common.player2, None)
 
     elif p2_char_name == "usopp":
-        common.player2 = Luffy(index=2)
+        common.player2 = Usopp(index=2)
         common.player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(common.player2, 2)
         game_world.add_collision_pair('player1:player2', None, common.player2)
         game_world.add_collision_pair('player2:floor', common.player2, None)
 
     elif p2_char_name == "naruto":
-        common.player2 = Luffy(index=2)
+        common.player2 = Naruto(index=2)
         common.player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(common.player2, 2)
         game_world.add_collision_pair('player1:player2', None, common.player2)
         game_world.add_collision_pair('player2:floor', common.player2, None)
 
     elif p2_char_name == "naruto2":
-        common.player2 = Luffy(index=2)
+        common.player2 = Naruto2(index=2)
         common.player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(common.player2, 2)
         game_world.add_collision_pair('player1:player2', None, common.player2)
         game_world.add_collision_pair('player2:floor', common.player2, None)
 
     elif p2_char_name == "kakasi":
-        common.player2 = Luffy(index=2)
+        common.player2 = Kakasi(index=2)
         common.player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(common.player2, 2)
         game_world.add_collision_pair('player1:player2', None, common.player2)
         game_world.add_collision_pair('player2:floor', common.player2, None)
 
     elif p2_char_name == "gaara":
-        common.player2 = Luffy(index=2)
+        common.player2 = Gaara(index=2)
         common.player2.face_dir = -1  # 왼쪽 (left)
         game_world.add_object(common.player2, 2)
         game_world.add_collision_pair('player1:player2', None, common.player2)
