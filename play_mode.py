@@ -129,7 +129,7 @@ def open(*args):
         game_world.add_collision_pair('player2:floor', None, common.floor)
 
     p1_char_name = args[0] if args and len(args) > 0 else "luffy"
-    p2_char_name = args[1] if args and len(args) > 1 else "luffy"
+    p2_char_name = args[1] if args and len(args) > 1 else "naruto"
 
     if p1_char_name == "luffy":
         common.player1 = Luffy(index=1)
