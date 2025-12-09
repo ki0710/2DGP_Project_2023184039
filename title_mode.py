@@ -14,7 +14,6 @@ logo_controls2 = None
 logo_exit2 = None
 image_controls = None
 
-show_controls = False
 selected_menu = 0 # 0: 게임 시작, 1: 게임 종료
 W, H = 1400, 900
 
@@ -61,6 +60,7 @@ def draw():
     # '조작법'
     if selected_menu == 1:
         logo_controls.draw(W / 2, H / 2 - 150, 550, 500)
+        image_controls.draw(700, 600, 900, 400)
     else:
         logo_controls2.draw(W / 2, H / 2 - 150, 450, 400)
     # '게임 종료'
@@ -69,40 +69,32 @@ def draw():
     else:
         logo_exit2.draw(W / 2, H / 2 - 300, 350, 300)
 
-    if show_controls:
-        image_controls.draw(900, 250, 900, 400)
-
     update_canvas()
     pass
 
 def handle_events():
-    global selected_menu, show_controls
+    global selected_menu
 
     event_list = get_events()
     for event in event_list:
         if event.type == SDL_QUIT:
             game_framework.quit()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
-            if show_controls:
-                show_controls = False
-            else:
                 game_framework.quit()
-        if not show_controls:
-            if event.type == SDL_KEYDOWN:
-                if event.key == SDLK_UP or event.key == SDLK_w:
-                    # 메뉴 선택 위로 (0과 1 사이 순환)
-                    selected_menu = (selected_menu - 1) % 3
-                elif event.key == SDLK_DOWN or event.key == SDLK_s:
-                    # 메뉴 선택 아래로
-                    selected_menu = (selected_menu + 1) % 3
 
-                elif event.key == SDLK_j:
-                    if selected_menu == 0:
-                        game_framework.change_mode(select_character_mode)
-                    elif selected_menu == 1:
-                        show_controls = True
-                    elif selected_menu == 2:
-                        game_framework.quit()
+        if event.type == SDL_KEYDOWN:
+            if event.key == SDLK_UP or event.key == SDLK_w:
+                # 메뉴 선택 위로 (0과 1 사이 순환)
+                selected_menu = (selected_menu - 1) % 3
+            elif event.key == SDLK_DOWN or event.key == SDLK_s:
+                # 메뉴 선택 아래로
+                selected_menu = (selected_menu + 1) % 3
+
+            elif event.key == SDLK_j:
+                if selected_menu == 0:
+                    game_framework.change_mode(select_character_mode)
+                elif selected_menu == 2:
+                    game_framework.quit()
 
 
 def pause():
