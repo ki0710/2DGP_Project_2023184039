@@ -54,7 +54,7 @@ def draw():
     elif p1_char == 'sanji':
         p1.draw(350, 450, 400, 650)
     elif p1_char == 'usopp':
-        p1.draw(350, 450, 550, 650)
+        p1.draw(350, 450, 600, 650)
     elif p1_char == 'naruto':
         p1.draw(350, 550, 600, 950)
     elif p1_char == 'naruto2':
@@ -69,10 +69,10 @@ def draw():
         p2.draw(1100, 400, 400, 650)
     elif p2_char == 'zoro':
         p2.draw(1100, 400, 450, 650)
-    elif p1_char == 'sanji':
+    elif p2_char == 'sanji':
         p2.draw(1100, 450, 400, 650)
     elif p2_char == 'usopp':
-        p2.draw(1100, 450, 550, 650)
+        p2.draw(1100, 450, 600, 650)
     elif p2_char == 'naruto':
         p2.draw(1100, 550, 600, 950)
     elif p2_char == 'naruto2':
