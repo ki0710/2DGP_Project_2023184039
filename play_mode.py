@@ -259,10 +259,12 @@ def open(*args):
     tag1_img = load_image("logo_1p.png")
     tag2_img = load_image("logo_2p.png")
 
-    global game_over, winner, end_time, camera_x, camera_y, scale, timer
+    global game_over, winner, end_time, camera_x, camera_y, scale, timer, final_game_over
+    global round_number, p1_round_win, p2_round_win, slow_timer
 
     # 게임 상태 리셋
     game_over = False
+    final_game_over = False
     winner = None
     end_time = 0
     camera_x = 0
@@ -271,6 +273,12 @@ def open(*args):
     common.player1.start_pose_finished = False
     common.player2.start_pose_finished = False
     timer = round_time
+    round_number = 1              # 새 게임이니까 1라운드부터
+    p1_round_win = 0
+    p2_round_win = 0
+
+    slow_timer = 0
+    game_framework.time_scale = 1.0  # 혹시 슬로우모션 켜진 채로 남았을 수도 있으니 안전하게
 
 def init(*args):
     game_world.add_collision_pair('player1:player2', common.player1, common.player2)
