@@ -41,6 +41,12 @@ SLOW_SCALE = 0   # 슬로모션 속도
 round_time = 60   # 60초 제한
 timer = round_time
 
+round_number = 1
+p1_round_win = 0
+p2_round_win = 0
+final_game_over = False
+round_image = None
+
 tag_visible = False
 
 def handle_events():
@@ -62,6 +68,9 @@ def handle_events():
                 common.player2.handle_event(event)
 
 def open(*args):
+    global round_image
+    round_image = load_image("round_image.png")
+
     map_name = args[2] if args and len(args) > 0 else "village"
 
     if map_name == "colosseum":
@@ -311,14 +320,22 @@ def update():
     else:
         tag_visible = False
 
-    if game_over:
-        # 캐릭터 움직임/넉백/애니메이션은 계속 업데이트됨
+    if final_game_over:
         game_world.update()
 
-        # 5초 뒤 타이틀로
-        if get_time() - end_time >= 5:
+        # 5초 뒤 타이틀로 이동
+        if get_time() - end_time >= 1:
             import title_mode
             game_framework.change_mode(title_mode)
+        return
+
+    if game_over and not final_game_over:
+        # 승리 포즈 등 애니메이션은 계속 돌림
+        game_world.update()
+
+        # KO / 타임오버 후 3초 정도 보여주고 다음 라운드 처리
+        if get_time() - end_time >= 3:
+            finish_round()
         return
 
     # 타이머
@@ -326,7 +343,6 @@ def update():
         timer -= game_framework.frame_time  # 초당 감소
         if timer <= 0:
             timer = 0
-            game_over = True
 
             # 체력 비교
             p1 = common.player1
@@ -339,7 +355,9 @@ def update():
                 winner = 2
                 p2.state_machine.change_state(p2.Winpose)
             else:
-                winner = 0  # Draw 가능
+                winner = 0
+
+            game_over = True
             end_time = get_time()
 
     # 정상 게임 진행
@@ -376,6 +394,12 @@ def draw():
         x2 = (common.player2.x - cx) * s
         y2 = ((common.player2.y + 120) - cy) * s
         tag2_img.draw(x2, y2, 150, 150)
+
+    if p1_round_win == 1:
+        round_image.draw(250, 700, 60, 50)
+
+    if p2_round_win == 1:
+        round_image.draw(1150, 700, 60, 50)
 
     if game_over:
         draw_winner_text()
@@ -527,3 +551,54 @@ def draw_number(num, x, y, digit_width=100, digit_height=150, spacing=-40):
         img = number_images[digit]
         img.draw(cx, y, digit_width, digit_height)
         cx += digit_width + spacing
+
+def finish_round():
+    global round_number, p1_round_win, p2_round_win, game_over, timer, final_game_over, end_time
+
+    # 승 라운드 기록
+    if winner == 1:
+        p1_round_win += 1
+    elif winner == 2:
+        p2_round_win += 1
+
+    # 2라운드 승리한 플레이어가 있으면 최종 게임 종료
+    if p1_round_win == 2 or p2_round_win == 2:
+        final_game_over = True
+        game_over = False       # 라운드는 끝났고, 이제는 최종 종료 상태
+        end_time = get_time()   # 여기 시점부터 5초 후 타이틀 이동
+    else:
+        round_number += 1
+        reset_round()
+
+
+def reset_round():
+    global timer, start_phase, game_over
+
+    print("RESET ROUND", round_number)
+
+    game_over = False  # 새 라운드 시작이므로 라운드 종료 상태 해제
+
+    # 위치/HP 리셋
+    common.player1.hp = 10
+    common.player2.hp = 10
+
+    common.player1.super_gauge = 0
+    common.player2.super_gauge = 0
+
+    common.player1.x, common.player1.y = 400, 90
+    common.player2.x, common.player2.y = 1000, 90
+
+    # ★ Startpose 애니메이션을 다시 시작하기 위한 초기화
+    common.player1.start_pose_finished = False
+    common.player2.start_pose_finished = False
+    common.player1.frame = 0
+    common.player2.frame = 0
+
+    # ★ Startpose로 상태 전환 (Idle 쓰면 절대 안됨)
+    common.player1.state_machine.change_state(common.player1.Startpose)
+
+    # round timer 초기화
+    timer = round_time
+
+    # 둘 다 Startpose부터 다시
+    start_phase = 0

@@ -22,7 +22,7 @@ class Luffy:
         self.image = load_image('luffy_sprite.png')
 
         # 피격
-        self.hp = 100  # 체력
+        self.hp = 10  # 체력
         self.is_guarding = False
         self.hit_once = False
         self.knockback_x = 0
@@ -1906,7 +1906,7 @@ class Knockdown:
     def __init__(self, boy):
         self.boy = boy
         self.timer = 0
-        self.down_time = 1.5  # 바닥에 누워 있는 시간
+        self.down_time = 0.7  # 바닥에 누워 있는 시간
 
     def enter(self, e=None):
         self.boy.frame = 0
