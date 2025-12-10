@@ -27,6 +27,7 @@ gaara_choice = None
 
 icon_1p = None
 icon_2p = None
+select_sfx = None
 
 icon_select = None
 
@@ -63,7 +64,7 @@ def p2_lock_down(e):
 def  open (*args):
     global background, icon_luffy, icon_zoro, icon_sanji, icon_usopp, icon_naruto, icon_naruto2, icon_kakasi, icon_gaara, icon_1p, icon_2p
     global luffy_choice, zoro_choice, sanji_choice, usopp_choice, naruto_choice, naruto2_choice, kakasi_choice, gaara_choice
-    global p1_cursor_index, p2_cursor_index, p1_locked, p2_locked, select, icon_select
+    global p1_cursor_index, p2_cursor_index, p1_locked, p2_locked, select, icon_select, select_sfx
 
     background = load_image('background_select.png')
     icon_luffy = load_image('luffy_icon.png')
@@ -85,6 +86,9 @@ def  open (*args):
     kakasi_choice = load_image('kakasi_choice.png')
     gaara_choice = load_image('gaara_choice.png')
     icon_select = load_image('icon_select.png')
+    select_sfx = load_wav('click.wav')  # 메뉴 선택 "띡" 소리
+    select_sfx.set_volume(90)
+
     # 초기화
     p1_cursor_index = 0
     p2_cursor_index = 4
@@ -226,21 +230,27 @@ def handle_events():
         if not p1_locked:
             if p1_right_down(('INPUT', e)):
                 p1_cursor_index = (p1_cursor_index + 1) % num_characters
+                select_sfx.play()
             elif p1_left_down(('INPUT', e)):
                 p1_cursor_index = (p1_cursor_index - 1 + num_characters) % num_characters
+                select_sfx.play()
             elif p1_lock_down(('INPUT', e)):
                 p1_locked = True
                 print(f"1P 선택 완료: {all_characters[p1_cursor_index]}")
+                select_sfx.play()
 
         # --- 2P 입력 처리 (선택 완료되지 않았을 때만) ---
         if not p2_locked:
             if p2_right_down(('INPUT', e)):
                 p2_cursor_index = (p2_cursor_index + 1) % num_characters
+                select_sfx.play()
             elif p2_left_down(('INPUT', e)):
                 p2_cursor_index = (p2_cursor_index - 1 + num_characters) % num_characters
+                select_sfx.play()
             elif p2_lock_down(('INPUT', e)):
                 p2_locked = True
                 print(f"2P 선택 완료: {all_characters[p2_cursor_index]}")
+                select_sfx.play()
         # 모드 종료 (ESC 키 등)
 
 def pause(): pass

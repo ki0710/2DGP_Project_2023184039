@@ -18,6 +18,7 @@ sky_4 = None
 sky_5 = None
 logo = None
 icon_select = None
+select_sfx = None
 
 all_maps = ['colosseum', 'drum', 'marinpord', 'valley', 'village']  # 선택 가능한 맵 목록
 num_maps = len(all_maps)
@@ -35,7 +36,7 @@ def lock_down(e): return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].k
 def open(char1, char2, maps):
     global background, background_1, background_2, background_3, background_4, background_5, cursor_index, map_locked
     global sky_1, sky_2, sky_3, sky_4, sky_5, icon_select
-    global logo, p1_char, p2_char
+    global logo, p1_char, p2_char, select_sfx
 
     p1_char = char1
     p2_char = char2
@@ -53,6 +54,8 @@ def open(char1, char2, maps):
     sky_5 = load_image('sky_village.png')
     logo = load_image('logo_map.png')
     icon_select = load_image('icon_select.png')
+    select_sfx = load_wav('click.wav')  # 메뉴 선택 "띡" 소리
+    select_sfx.set_volume(90)
 
     # 초기화
     cursor_index = 0
@@ -155,11 +158,14 @@ def handle_events():
         if not map_locked:
             if right_down(('INPUT', e)):
                 cursor_index = (cursor_index + 1) % num_maps
+                select_sfx.play()
             elif left_down(('INPUT', e)):
                 cursor_index = (cursor_index - 1 + num_maps) % num_maps
+                select_sfx.play()
             elif lock_down(('INPUT', e)):
                 map_locked = True
                 print(f"1P 선택 완료: {all_maps[cursor_index]}")
+                select_sfx.play()
         # 모드 종료 (ESC 키 등)
 
 def pause(): pass

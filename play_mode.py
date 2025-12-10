@@ -18,6 +18,7 @@ from background import Sky_1, Sky_2, Sky_3, Sky_4, Sky_5, W, H
 from ui import HPBar1, HPBar2, Supergauge1, Supergauge2
 
 font = None
+bell = None
 
 game_over = False
 winner = None
@@ -72,9 +73,11 @@ def handle_events():
                 common.player2.handle_event(event)
 
 def open(*args):
-    global round_image, font
+    global round_image, font, bell
     round_image = load_image("round_image.png")
     font = load_font('ENCR10B.TTF', 100)
+    bell = load_wav('bell.wav')   # 메뉴 위/아래 이동 효과음
+    bell.set_volume(64)
 
     map_name = args[2] if args and len(args) > 0 else "village"
 
@@ -398,6 +401,7 @@ def draw():
     elif start_phase == 2:
         if fight_start_time is not None and get_time() - fight_start_time < 1.0:
             font.draw(W // 2 - 150, H // 2, "FIGHT!!", (255, 0, 0))
+            bell.play()
 
     if tag_visible:
         # 카메라 값 반영
@@ -437,11 +441,11 @@ def resume():
 def draw_winner_text():
     font = load_font('ENCR10B.TTF', 100)
     if winner == 1:
-        font.draw(W // 2 - 150, H // 2, "PLAYER 1 WIN", (255, 0, 0))
+        font.draw(W // 2 - 300, H // 2, "PLAYER 1 WIN", (255, 0, 0))
     elif winner == 2:
-        font.draw(W // 2 - 150, H // 2, "PLAYER 2 WIN", (255, 0, 0))
+        font.draw(W // 2 - 300, H // 2, "PLAYER 2 WIN", (255, 0, 0))
     else:
-        font.draw(W // 2 - 150, H // 2, "Draw", (255, 0, 0))
+        font.draw(W // 2 - 300, H // 2, "Draw", (255, 0, 0))
 
 
 def notify_start_pose_done(index):

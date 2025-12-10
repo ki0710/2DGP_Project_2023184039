@@ -22,7 +22,7 @@ class Luffy:
         self.image = load_image('luffy_sprite.png')
 
         # 피격
-        self.hp = 1  # 체력
+        self.hp = 100  # 체력
         self.is_guarding = False
         self.hit_once = False
         self.knockback_x = 0

@@ -13,12 +13,14 @@ logo_start2 = None
 logo_controls2 = None
 logo_exit2 = None
 image_controls = None
+title_bgm = None
+select_sfx = None
 
 selected_menu = 0 # 0: 게임 시작, 1: 게임 종료
 W, H = 1400, 900
 
 def open():
-    global background, logo_o, logo_n, logo_vs, logo_start, logo_exit, logo_controls, logo_start2, logo_controls2, logo_exit2, image_controls
+    global background, logo_o, logo_n, logo_vs, logo_start, logo_exit, logo_controls, logo_start2, logo_controls2, logo_exit2, image_controls, title_bgm, select_sfx
 
     background = load_image('background_title.png')
     logo_o = load_image('logo_onpiece.png')
@@ -32,15 +34,25 @@ def open():
     logo_exit2 = load_image('logo_exit2.png')
     image_controls = load_image('key_set.png')
 
+    title_bgm = load_music('OverTaken.mp3')  # 파일명은 네가 가진 BGM 이름으로
+    title_bgm.set_volume(50)  # (0~128)
+    title_bgm.repeat_play()
+
+    select_sfx = load_wav('click.wav')  # 메뉴 선택 "띡" 소리
+    select_sfx.set_volume(90)
+
 def init():
    pass
 
 def finish():
-    global background,logo_o, logo_n,logo_vs,logo_start, logo_exit, logo_controls, logo_start2, logo_controls2, logo_exit2,image_controls
+    global background,logo_o, logo_n,logo_vs,logo_start, logo_exit, logo_controls, logo_start2, logo_controls2, logo_exit2,image_controls, title_bgm
     del background, image_controls
     del logo_o, logo_n, logo_vs
     del logo_start, logo_controls, logo_exit
     del logo_start2, logo_controls2, logo_exit2
+
+    if title_bgm:
+        title_bgm.stop()
 
 def update():
     pass
@@ -73,7 +85,7 @@ def draw():
     pass
 
 def handle_events():
-    global selected_menu
+    global selected_menu, select_sfx
 
     event_list = get_events()
     for event in event_list:
@@ -86,15 +98,19 @@ def handle_events():
             if event.key == SDLK_UP or event.key == SDLK_w:
                 # 메뉴 선택 위로 (0과 1 사이 순환)
                 selected_menu = (selected_menu - 1) % 3
+                select_sfx.play()
             elif event.key == SDLK_DOWN or event.key == SDLK_s:
                 # 메뉴 선택 아래로
                 selected_menu = (selected_menu + 1) % 3
+                select_sfx.play()
 
             elif event.key == SDLK_j:
                 if selected_menu == 0:
                     game_framework.change_mode(select_character_mode)
+                    select_sfx.play()
                 elif selected_menu == 2:
                     game_framework.quit()
+                    select_sfx.play()
 
 
 def pause():

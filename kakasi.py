@@ -31,7 +31,7 @@ class Kakasi:
         self.knockback_y = 0
         self.is_knockback = False
         self.super_gauge = 0  # 현재 필살기 게이지
-        self.super_max = 1  # 가득 차야 발동 가능
+        self.super_max = 100  # 가득 차야 발동 가능
         self.skip_guard_enter = False
 
         # Pushbox
