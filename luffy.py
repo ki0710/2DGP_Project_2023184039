@@ -22,7 +22,7 @@ class Luffy:
         self.image = load_image('luffy_sprite.png')
 
         # 피격
-        self.hp = 100  # 체력
+        self.hp = 1  # 체력
         self.is_guarding = False
         self.hit_once = False
         self.knockback_x = 0
@@ -324,9 +324,9 @@ class Luffy:
         # for hb in self.hurtboxes:
         #     draw_rectangle(*self.world_to_screen_box(hb, use_face_dir=False))
 
-        # Hitbox
-        for hb in self.hitboxes:
-            draw_rectangle(*self.world_to_screen_box(hb, use_face_dir=True))
+        # # Hitbox
+        # for hb in self.hitboxes:
+        #     draw_rectangle(*self.world_to_screen_box(hb, use_face_dir=True))
 
         # # get_bb
         # draw_rectangle(*self.get_bb())
@@ -489,7 +489,7 @@ class Luffy:
     # ----------------------------------------------------
     def apply_hit(self, attacker, damage, hit_x, hit_y):
         import play_mode
-        from effect import Effectluffy_special, Effectluffy
+        from effect import Effect_special, Effect
         import game_world
         # 다운 or 기상 중 → 데미지 안 받음
         if isinstance(self.state_machine.cur_state, (Knockdown, Standup)):
@@ -530,7 +530,7 @@ class Luffy:
             self.knockback_y = power_y
             self.is_knockback = True
             self.is_jumping = True
-            game_world.add_object(Effectluffy_special(hit_x, hit_y), 3)
+            game_world.add_object(Effect_special(hit_x, hit_y), 3)
             self.state_machine.change_state(self.Knockdown)
             play_mode.start_slow_motion(duration=0.015, scale=0.05)
 
@@ -542,7 +542,7 @@ class Luffy:
             self.knockback_y = power_y
             self.is_knockback = True
             self.is_jumping = True
-            game_world.add_object(Effectluffy(hit_x, hit_y), 3)
+            game_world.add_object(Effect(hit_x, hit_y), 3)
             self.state_machine.change_state(self.Knockdown)
             play_mode.start_slow_motion(duration=0.015, scale=0.05)
 
@@ -552,7 +552,7 @@ class Luffy:
                 knock_power = 120  # 넉백 속도
                 self.hit_knockback = knock_power if attacker.face_dir == 1 else -knock_power
 
-                game_world.add_object(Effectluffy(hit_x, hit_y), 3)
+                game_world.add_object(Effect(hit_x, hit_y), 3)
                 self.state_machine.change_state(self.Hit)
             else: # 공중일땐 날라가기
                 # 넉다운
@@ -562,7 +562,7 @@ class Luffy:
                 self.knockback_y = power_y
                 self.is_knockback = True
                 self.is_jumping = True
-                game_world.add_object(Effectluffy(hit_x, hit_y), 3)
+                game_world.add_object(Effect(hit_x, hit_y), 3)
                 self.state_machine.change_state(self.Knockdown)
 
         if self.hp <= 0:
@@ -884,9 +884,9 @@ class Dash:
         x, y, w, h = dash_frame_data[frame_int]
 
         if self.boy.face_dir == 1:
-            self.boy.image.clip_draw(x, y, w, h, sx, sy - 5, 100*s, 100*s)
+            self.boy.image.clip_draw(x, y, w, h, sx, sy, 100*s, 90*s)
         else:
-            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy - 5, 100*s, 100*s)
+            self.boy.image.clip_composite_draw(x, y, w, h, 0, 'h', sx, sy, 100*s, 90*s)
 
 
 # Guard
@@ -1608,7 +1608,8 @@ class JumpAttack:
 
         self.boy.y += self.boy.jump_velocity * dt
         self.boy.jump_velocity -= self.boy.gravity * dt
-        self.boy.x += self.boy.dir * run_speed_pps * dt
+        forward_speed = 100
+        self.boy.x += self.boy.face_dir * forward_speed * dt
 
         self.boy.frame += jump_attack_frame_per_second * dt
 

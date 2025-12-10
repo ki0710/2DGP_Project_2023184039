@@ -2,12 +2,12 @@ from pico2d import load_image
 import game_framework
 import play_mode
 
-class Effectluffy:
+class Effect:
     def __init__(self, x, y):
         # 월드 좌표 (플레이어/바닥과 같은 기준)
         self.x = x
         self.y = y
-        self.image = load_image('effectluffy.png')
+        self.image = load_image('effect.png')
 
         self.timer = 0.0
         self.duration = 0.15  # 0.15초 후에 자동 삭제
@@ -30,12 +30,12 @@ class Effectluffy:
 
 
 
-class Effectluffy_special:
+class Effect_special:
     def __init__(self, x, y):
         # 월드 좌표 (플레이어/바닥과 같은 기준)
         self.x = x
         self.y = y
-        self.image = load_image('effectluffy_special.png')
+        self.image = load_image('effect_special.png')
 
         self.timer = 0.0
         self.duration = 0.15  # 0.15초 후에 자동 삭제
